@@ -2,6 +2,8 @@
 
 A fan-made web guide to Breath of Fire III: dragon genes, masters, treasure, and what to get before you move on. It runs in the browser, works offline once loaded, and keeps progress on your own device.
 
+**Live site:** https://feargalryan.com/bof3-companion/
+
 **Covered so far:** the opening through to the roof of McNeil Manor.
 
 ## Run it
@@ -11,7 +13,7 @@ npm install
 npm run dev
 ```
 
-`npm run check` validates the game data, lints, tests and builds.
+`npm run check` validates the game data, lints, tests and builds. Every push to `main` runs the same checks and updates the live site.
 
 ## Where things are
 
