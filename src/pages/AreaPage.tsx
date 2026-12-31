@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react';
+import { BeforeYouLeave } from '../components/BeforeYouLeave';
+import { BossCard } from '../components/BossCard';
+import { ChecklistSection } from '../components/ChecklistSection';
+import { GeneStrip } from '../components/GeneStrip';
+import { PartyStrip } from '../components/PartyStrip';
+import { Bar, Picture, Win } from '../components/ui';
+import { ALL_AREAS, ALL_ENTRIES, AREA_INDEX, COVERAGE, getArea } from '../data';
+import { SECTIONS } from '../lib/labels';
+import { beforeYouLeave } from '../lib/missables';
+import { progressStore, useProgress } from '../lib/progress';
+import { href } from '../lib/router';
+import { isAreaRevealed, shownLocation } from '../lib/spoilers';
+import { areaProgress } from '../lib/stats';
+
+export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string }) {
+  const state = useProgress();
+  const area = getArea(areaId);
+  const index = area ? AREA_INDEX.get(area.id)! : -1;
+  const [revealAnyway, setRevealAnyway] = useState(false);
+  const revealed = area ? isAreaRevealed(index, state) || revealAnyway : false;
+
+  // Opening an area makes it current and moves the spoiler horizon.
+  useEffect(() => {
+    if (area && revealed) progressStore.visitArea(area.id, index);
+  }, [area, index, revealed]);
+
+  useEffect(() => {
+    if (!entryId) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [areaId, entryId]);
+
+  if (!area) {
+    return (
+      <Win>
+        <p>That area doesn't exist.</p>
+        <a className="btn mt-3" href={href({ name: 'journey' })}>
+          Back to Journey
+        </a>
+      </Win>
+    );
+  }
+
+  const prev = ALL_AREAS[index - 1];
+  const next = ALL_AREAS[index + 1];
+  const p = areaProgress(area, state.completed);
+
+  if (!revealed) {
+    return (
+      <Win>
+        <h1>{shownLocation(area, index, state)}</h1>
+        <p className="mt-1">This is further ahead than you've been, so its details are hidden.</p>
+        <button type="button" className="btn mt-3" onClick={() => setRevealAnyway(true)}>
+          Show anyway
+        </button>
+      </Win>
+    );
+  }
+
+  const left = beforeYouLeave(area, ALL_ENTRIES, state.completed).count;
+  const { hideCompleted, spoilers } = state.settings;
+
+  return (
+    <div className="grid gap-4">
+      <header className={`win ${area.image ? 'shot' : ''}`}>
+        <Picture id={area.image?.imageId} />
+        <div>
+          <p className="text-ink-3">{area.chapter}</p>
+          <h1>{area.location}</h1>
+          <p className="px text-gold">{area.visit}</p>
+          <p className="mt-2 text-ink-2">{area.summary}</p>
+          <p className="mt-2 flex items-center gap-3">
+            <Bar pct={p.pct} label={`${area.location} completion`} />
+            <span className="px text-gold">
+              {p.done}/{p.total}
+            </span>
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hideCompleted}
+              onClick={() => progressStore.updateSettings({ hideCompleted: !hideCompleted })}
+              className="min-h-11 underline"
+            >
+              {hideCompleted ? 'Show finished entries' : 'Hide finished entries'}
+            </button>
+            {left > 0 && (
+              <button
+                type="button"
+                className="min-h-11 text-warn underline"
+                onClick={() => document.getElementById('before-you-leave')?.scrollIntoView()}
+              >
+                {left} to get before you go
+              </button>
+            )}
+          </p>
+        </div>
+      </header>
+
+      <Win title="What to do">
+        <ol className="grid gap-2">
+          {area.route.map((step, i) => (
+            <li key={step} className="flex gap-3">
+              <span className="px w-5 shrink-0 pt-px text-right text-gold">{i + 1}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      </Win>
+
+      <GeneStrip state={state} />
+      <p className="say -mt-2">
+        No dragon gene here. Ryu can't transform by choice yet, and his first gene comes with the story, so you can't miss it.
+      </p>
+
+      {area.party.length > 0 && <PartyStrip ids={area.party} state={state} />}
+
+      {SECTIONS.map((s) => {
+        const entries = area.entries.filter((e) => s.categories.includes(e.category));
+        const key = `${area.id}:${s.id}`;
+        return (
+          entries.length > 0 && (
+            <ChecklistSection
+              key={key}
+              sectionKey={key}
+              title={s.title}
+              entries={entries}
+              completed={state.completed}
+              collapsed={!!state.collapsed[key]}
+              hideCompleted={hideCompleted}
+              spoilersAllowed={spoilers === 'all'}
+              highlightId={entryId}
+            />
+          )
+        );
+      })}
+
+      {area.bosses ? (
+        <BossCard bosses={area.bosses} level={area.level} />
+      ) : (
+        area.level && (
+          <Win title="Suggested level">
+            <p>{area.level}</p>
+          </Win>
+        )
+      )}
+
+      {area.tips && (
+        <Win title="Good to know">
+          <ul className="tags grid-cols-1! gap-2! mt-0!">
+            {area.tips.map((t) => (
+              <li key={t} className="flex items-baseline">
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </Win>
+      )}
+
+      <BeforeYouLeave area={area} completed={state.completed} />
+
+      <nav aria-label="Areas" className="grid grid-cols-2 gap-3">
+        {prev ? (
+          <a href={href({ name: 'area', areaId: prev.id })} className="btn">
+            Back
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a href={href({ name: 'area', areaId: next.id })} className="btn main">
+            Next: {next.location === area.location ? next.visit : shownLocation(next, index + 1, state)}
+          </a>
+        )}
+      </nav>
+      {!next && (
+        <p className="say">
+          That's as far as the guide goes for now. It covers {COVERAGE}, and the next chapter is still to be written.
+        </p>
+      )}
+    </div>
+  );
+}

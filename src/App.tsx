@@ -1,0 +1,75 @@
+import { useEffect } from 'react';
+import { BottomNav } from './components/BottomNav';
+import { Notice } from './components/Notice';
+import { UpdatePrompt } from './components/UpdatePrompt';
+import { AREA_BY_ID, AREA_INDEX } from './data';
+import { useProgress } from './lib/progress';
+import { href, useRoute } from './lib/router';
+import { shownLocation } from './lib/spoilers';
+import { AboutPage } from './pages/AboutPage';
+import { AreaPage } from './pages/AreaPage';
+import { GenesPage } from './pages/GenesPage';
+import { JourneyPage } from './pages/JourneyPage';
+import { PartyPage } from './pages/PartyPage';
+import { ProgressPage } from './pages/ProgressPage';
+import { SearchPage } from './pages/SearchPage';
+
+const APP_TITLE = 'Breath of Fire III Companion';
+
+export default function App() {
+  const route = useRoute();
+  const state = useProgress();
+  const area = route.name === 'area' ? AREA_BY_ID.get(route.areaId) : undefined;
+  const pageTitle =
+    route.name === 'area'
+      ? area && shownLocation(area, AREA_INDEX.get(area.id)!, state)
+      : route.name === 'journey'
+        ? undefined
+        : route.name[0].toUpperCase() + route.name.slice(1);
+
+  useEffect(() => {
+    document.title = pageTitle ? `${pageTitle} | ${APP_TITLE}` : APP_TITLE;
+  }, [pageTitle]);
+
+  // Area pages manage their own scroll (deep links scroll to an entry).
+  useEffect(() => {
+    if (route.name !== 'area') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [route.name]);
+
+  return (
+    <>
+      {/* A button, not an anchor: "#main" would be read as a route by the hash router. */}
+      <button
+        type="button"
+        onClick={() => document.getElementById('main')?.focus()}
+        className="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
+      >
+        Skip to content
+      </button>
+      {route.name !== 'journey' && route.name !== 'search' && (
+        <div className="pt-safe mx-auto flex max-w-xl items-center justify-between gap-3 px-3">
+          <a href={href({ name: 'journey' })} className="px">{APP_TITLE}</a>
+          <a href={href({ name: 'search' })} className="btn">
+            Search
+          </a>
+        </div>
+      )}
+      <main id="main" tabIndex={-1} className="outline-none">
+        {route.name === 'journey' && <JourneyPage />}
+        <div className="mx-auto mt-3 max-w-xl px-3">
+          {route.name === 'area' && <AreaPage key={route.areaId} areaId={route.areaId} entryId={route.entryId} />}
+          {route.name === 'genes' && <GenesPage />}
+          {route.name === 'party' && <PartyPage />}
+          {route.name === 'search' && <SearchPage key={route.q ?? ''} initialQuery={route.q} />}
+          {route.name === 'progress' && <ProgressPage />}
+          {route.name === 'about' && <AboutPage />}
+        </div>
+      </main>
+      <footer className="pb-nav mx-auto mt-6 max-w-xl px-3">
+        <Notice />
+      </footer>
+      <BottomNav route={route} />
+      <UpdatePrompt />
+    </>
+  );
+}
