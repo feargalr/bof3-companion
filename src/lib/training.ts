@@ -12,7 +12,7 @@ export interface Trainee {
   build: number;
 }
 
-export const newTrainee = (): Trainee => ({ level: 1, master: null, since: 1, build: 0 });
+export const newTrainee = (level = 1): Trainee => ({ level, master: null, since: level, build: 0 });
 
 /** Skill id -> who learned it. A master teaches each skill once, to the whole party. */
 export type Learned = Record<string, CharacterId>;

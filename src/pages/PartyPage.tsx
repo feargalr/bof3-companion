@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bar, Lab, Picture, Win } from '../components/ui';
 import { AREA_BY_ID, AREA_INDEX } from '../data';
 import { CHARACTERS, MASTERS, MASTER_BY_ID, type Character, type Master } from '../data/party';
-import { currentStep } from '../lib/builds';
+import { currentStep, hasLeft, recommendedMaster } from '../lib/builds';
 import { progressStore, useProgress, type ProgressState } from '../lib/progress';
 import { isAreaRevealed } from '../lib/spoilers';
 import { MAX_LEVEL, levels, levelsTrained, masterOf, nextSkill, readySkills, skillState } from '../lib/training';
@@ -11,7 +11,10 @@ import type { MasterId } from '../types/game';
 export function PartyPage() {
   const state = useProgress();
   const reached = (areaId: string) => isAreaRevealed(AREA_INDEX.get(areaId)!, state);
-  const characters = CHARACTERS.filter((c) => reached(c.joins));
+  const [showGone, setShowGone] = useState(false);
+  const met = CHARACTERS.filter((c) => reached(c.joins));
+  const gone = met.filter((c) => hasLeft(c, state.lastAreaId));
+  const characters = met.filter((c) => showGone || !gone.includes(c));
   // A master someone already trains with stays visible whatever the spoiler setting.
   const masters = MASTERS.filter((m) => reached(m.fromArea) || CHARACTERS.some((c) => state.party[c.id].master === m.id));
 
@@ -30,6 +33,14 @@ export function PartyPage() {
       {characters.map((c, i) => (
         <CharacterCard key={c.id} c={c} number={i + 1} masters={masters} state={state} />
       ))}
+      {gone.length > 0 && (
+        <div className="say">
+          <p>{gone.map((c) => c.name).join(' and ')} left the party. Skills they learned are in your skill notes, and a Skill Ink gives one to somebody else.</p>
+          <button type="button" className="min-h-11 text-left text-ink-2 underline" aria-expanded={showGone} onClick={() => setShowGone(!showGone)}>
+            {showGone ? 'Hide them' : 'Show them'}
+          </button>
+        </div>
+      )}
       {stayingLow && <StayingLow />}
       {masters.map((m) => (
         <Win key={m.id} title={m.name} right="Master">
@@ -86,6 +97,9 @@ function StayingLow() {
   );
 }
 
+/** Tells apart steps that start at a place you have been before. */
+const STEP_NOTE: Record<string, string> = { 'yraall-spring': ', spring', 'bunyans-house': ', alone' };
+
 function Mods({ m }: { m: Master }) {
   return (
     <div className="mods mt-2">
@@ -95,7 +109,7 @@ function Mods({ m }: { m: Master }) {
           <span className={n > 0 ? 'up' : 'down'}>{n > 0 ? `+${n}` : n}</span>
         </span>
       ))}
-      <p className="col-span-3 text-sm text-ink-3">Added to every level-up</p>
+      <p className="col-span-3 text-sm text-ink-3">{Object.keys(m.mods).length ? 'Added to every level-up' : 'No change to your level-ups'}</p>
     </div>
   );
 }
@@ -111,11 +125,11 @@ function CharacterCard({ c, number, masters, state }: { c: Character; number: nu
   const ready = readySkills(t, learned);
   const next = nextSkill(t, learned);
   const build = c.builds[t.build];
-  const pick = build.master && MASTER_BY_ID.get(build.master);
-  const pickReached = !pick || masters.includes(pick);
-  // Later steps stay out of sight until their area is revealed; the first always shows.
-  const steps = build.steps.filter((s, i) => i === 0 || isAreaRevealed(AREA_INDEX.get(s.from)!, state));
+  const best = recommendedMaster(build, state.lastAreaId);
+  const pick = best && MASTER_BY_ID.get(best);
   const now = currentStep(build, state.lastAreaId);
+  // From the current step on. Later ones stay out of sight until their area is revealed.
+  const steps = build.steps.slice(build.steps.indexOf(now)).filter((s) => s === now || isAreaRevealed(AREA_INDEX.get(s.from)!, state));
   const spoilersAllowed = state.settings.spoilers === 'all';
 
   const choose = (id: MasterId | null) => {
@@ -299,16 +313,16 @@ function CharacterCard({ c, number, masters, state }: { c: Character; number: nu
               <li key={s.from} aria-current={s === now ? 'step' : undefined} className={s === now ? '' : 'text-ink-3'}>
                 <span className={`px block ${s === now ? 'text-gold' : ''}`}>
                   {s === now ? 'Now' : 'From'}: {area.location}
-                  {area.id === 'yraall-spring' ? ', spring' : ''}
+                  {STEP_NOTE[area.id]}
                 </span>
                 {s.text}
               </li>
             );
           })}
         </ol>
-        {pickReached && (
-          <p className={build.master === t.master ? 'text-good' : 'text-gold'}>
-            {build.master === t.master
+        {best !== undefined && (
+          <p className={best === t.master ? 'text-good' : 'text-gold'}>
+            {best === t.master
               ? `${pick ? pick.name : 'No master'} is the right choice for now.`
               : `Recommended for now: ${pick ? pick.name : 'no master'}.`}
           </p>

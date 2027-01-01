@@ -59,8 +59,8 @@ export type SourceId =
 export type WarningPriority = 'critical' | 'important' | 'optional';
 
 export type GeneId = 'flame' | 'defender' | 'reverse' | 'thorn' | 'frost' | 'thunder' | 'eldritch' | 'miracle';
-export type MasterId = 'mygas';
-export type CharacterId = 'ryu' | 'rei' | 'teepo';
+export type MasterId = 'mygas' | 'bunyan' | 'durandal';
+export type CharacterId = 'ryu' | 'rei' | 'teepo' | 'nina';
 
 export interface ImageRef {
   /** Key into src/data/images.ts. */
@@ -89,13 +89,16 @@ export interface ChecklistEntry {
   spoilerText?: string;
   /** Skills only: who teaches it, and the areas where you meet them. */
   learnFrom?: { enemy: string; areas: string[] }[];
+  /** Gene entries only: which gene, so ticking here and on the Genes page stay in step. */
+  gene?: GeneId;
   verification: Verification;
   sources: SourceId[];
 }
 
 export interface Boss {
   name: string;
-  hp: number;
+  /** Left out when no guide gives a figure. */
+  hp?: number;
   attacks: string[];
   steal?: string;
   advice: string;

@@ -15,9 +15,9 @@ describe('game data', () => {
     expect(issues).toContain('duplicate entry id');
   });
 
-  it('runs from the opening to the manor roof', () => {
+  it('runs from the opening to the foot of Mt. Boumore', () => {
     expect(ALL_AREAS[0].id).toBe('dauna-mine');
-    expect(ALL_AREAS.at(-1)?.id).toBe('manor-roof');
+    expect(ALL_AREAS.at(-1)?.id).toBe('foot-of-boumore');
   });
 
   it('never rests an entry on QuMarsh alone', () => {

@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
-import { ALL_AREAS } from '../data';
+import { ALL_AREAS, AREA_INDEX } from '../data';
 import { progressStore } from '../lib/progress';
 import { GenesPage } from '../pages/GenesPage';
 
@@ -78,8 +78,10 @@ describe('app', () => {
     expect(screen.getByText(/The goddess Myria/)).toBeInTheDocument();
   });
 
-  it('never names the hidden villain in lore shown by default', () => {
-    for (const a of ALL_AREAS) expect(a.lore.join(' ')).not.toMatch(/Myria|Guardian|Balio|Sunder|weretiger/);
+  it('never gives the story away in lore shown by default', () => {
+    for (const a of ALL_AREAS) expect(a.lore.join(' '), a.id).not.toMatch(/Myria|Guardian|weretiger/);
+    // The brothers only step into the open once the tree house has burned.
+    for (const a of ALL_AREAS.slice(0, AREA_INDEX.get('bunyans-house'))) expect(a.lore.join(' '), a.id).not.toMatch(/Balio|Sunder/);
   });
 
   it('lists skills by region and keeps later ones out of sight', async () => {
@@ -89,7 +91,7 @@ describe('app', () => {
     // Mt. Glaus and the manor aren't revealed yet, so neither are their places or skills.
     expect(yraall.getByText('Mage Goo: Cedar Woods, Yraall Road')).toBeInTheDocument();
     expect(yraall.queryByText('Snap')).not.toBeInTheDocument();
-    expect(screen.getByText(/4 more skills are waiting/)).toBeInTheDocument();
+    expect(screen.getByText(/7 more skills are waiting/)).toBeInTheDocument();
     await userEvent.click(yraall.getByRole('checkbox', { name: 'Burn' }));
     expect(progressStore.isDone('p1.mcneil.burn')).toBe(true);
   });
@@ -126,12 +128,42 @@ describe('app', () => {
 
   it('keeps dragon genes out of sight before the first one', () => {
     progressStore.updateSettings({ spoilers: 'all' });
-    for (const hash of ['#/', '#/genes', '#/progress', '#/area/manor-roof']) {
+    for (const hash of ['#/', '#/genes', '#/progress', '#/search', '#/area/manor-roof']) {
       const { unmount } = open(hash);
       expect(screen.queryByText(/dragon genes/i), hash).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'Genes' })).not.toBeInTheDocument();
       unmount();
     }
+  });
+
+  it('opens the genes with the first one and keeps both ticks in step', async () => {
+    progressStore.visitArea('wyndia-dungeon', AREA_INDEX.get('wyndia-dungeon')!);
+    const { unmount } = open('#/area/wyndia-dungeon');
+    expect(screen.getByRole('link', { name: 'Genes' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Flame gene' }));
+    expect(screen.getByRole('link', { name: /1 of 18 genes found/ })).toBeInTheDocument();
+    unmount();
+
+    open('#/genes');
+    // Only the gene you've reached is named.
+    expect(screen.getByRole('checkbox', { name: 'Flame gene collected' })).toBeChecked();
+    expect(screen.queryByText('Defender')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Flame gene collected' }));
+    expect(progressStore.isDone('p1.wyndia-dungeon.flame-gene')).toBe(false);
+  });
+
+  it('swaps the party over after the tree house and recommends new masters', async () => {
+    progressStore.visitArea('wyndia', AREA_INDEX.get('wyndia')!);
+    open('#/party');
+    expect(screen.getByLabelText('Nina level')).toHaveTextContent('5');
+    expect(screen.queryByRole('heading', { name: 'Teepo' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: "Nina's build" })).getByText('Recommended for now: Durandal.')).toBeInTheDocument();
+    const ryu = within(screen.getByRole('region', { name: "Ryu's build" }));
+    expect(ryu.getByText('Recommended for now: Mygas.')).toBeInTheDocument();
+    await userEvent.click(ryu.getByRole('button', { name: 'Fighter' }));
+    expect(ryu.getByText('Recommended for now: Bunyan.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show them' }));
+    expect(screen.getByRole('heading', { name: 'Teepo' })).toBeInTheDocument();
   });
 
   it('folds the steps away until asked, and remembers', async () => {

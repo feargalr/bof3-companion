@@ -1,6 +1,7 @@
 import { Gem } from '../components/Gem';
 import { GeneStrip } from '../components/GeneStrip';
 import { CheckBox, Lab, Picture, Win } from '../components/ui';
+import { AREA_INDEX, GENE_ENTRY } from '../data';
 import { FORMS, GENES, GENE_BY_ID, TOTAL_GENES } from '../data/genes';
 import { progressStore, useProgress } from '../lib/progress';
 import { MAX_SPLICE, resolveSplice, toggleInSplice } from '../lib/splice';
@@ -9,8 +10,14 @@ import type { GeneId } from '../types/game';
 export function GenesPage() {
   const state = useProgress();
   const { genes, splice } = state;
-  const shown = state.settings.showGenes || state.settings.spoilers === 'all';
+  const all = state.settings.showGenes || state.settings.spoilers === 'all';
   const has = (g: GeneId) => g in genes;
+  // Genes you have, or whose area you've opened. The rest wait until asked for.
+  const known = GENES.filter((g) => {
+    const entry = GENE_ENTRY.get(g.id);
+    return all || has(g.id) || (entry && AREA_INDEX.get(entry.areaId)! <= state.furthestAreaIndex);
+  });
+  const forms = FORMS.filter((f) => f.genes.every((id) => known.some((g) => g.id === id)));
   const pick = (g: GeneId) => progressStore.setSplice(toggleInSplice(splice, g));
 
   return (
@@ -27,17 +34,18 @@ export function GenesPage() {
       </figure>
       <GeneStrip state={state} />
 
-      {!shown ? (
+      {!all && (
         <div className="say">
           <p>
-            None of the areas in the guide so far hold a gene. You can look ahead at the first {GENES.length}: their names, what
-            they mix into and where they are. Place names count as mild spoilers.
+            Each gene appears here when you reach its area. You can look ahead at the first {GENES.length}: their names, what they
+            mix into and where they are. Place names count as mild spoilers.
           </p>
           <button type="button" className="btn main mt-3" onClick={() => progressStore.updateSettings({ showGenes: true })}>
             Show the first {GENES.length} genes
           </button>
         </div>
-      ) : (
+      )}
+      {known.length > 0 && (
         <>
           <Win title="Splice lab" right={splice.length ? `${splice.length}/${MAX_SPLICE}` : undefined}>
             <div className="slots">
@@ -63,7 +71,7 @@ export function GenesPage() {
 
           <Win title="Pick genes">
             <div className="pool">
-              {GENES.map((g) => (
+              {known.map((g) => (
                 <button key={g.id} type="button" className="slot" aria-pressed={splice.includes(g.id)} onClick={() => pick(g.id)}>
                   <Gem gene={g.id} />
                   <span>{g.name}</span>
@@ -78,7 +86,7 @@ export function GenesPage() {
 
           <Win title="Where to find them" className="pb-1">
             <ul className="rows -mt-2 -ml-2">
-              {GENES.map((g) => (
+              {known.map((g) => (
                 <li key={g.id} className="flex items-start gap-1 py-1">
                   <CheckBox checked={has(g.id)} onChange={(v) => progressStore.setGene(g.id, v)} label={`${g.name} gene collected`} />
                   <p className="min-w-0 flex-1 py-1">
@@ -93,7 +101,7 @@ export function GenesPage() {
 
           <Win title="Dragon forms">
             <ul className="grid gap-2">
-              {FORMS.map((f) => (
+              {forms.map((f) => (
                 <li key={f.form}>
                   <button
                     type="button"
@@ -113,7 +121,7 @@ export function GenesPage() {
               ))}
             </ul>
           </Win>
-          <p className="say">The other {TOTAL_GENES - GENES.length} genes arrive with the areas that hold them.</p>
+          {all && <p className="say">The other {TOTAL_GENES - GENES.length} genes arrive with the areas that hold them.</p>}
         </>
       )}
     </div>

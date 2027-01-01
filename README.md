@@ -19,7 +19,7 @@ npm run dev
 
 | Path | What it holds |
 |---|---|
-| `src/data/childhood.ts` | Area pages: routes, checklists, bosses |
+| `src/data/childhood.ts`, `src/data/wyndia.ts` | Area pages: routes, checklists, bosses |
 | `src/data/genes.ts` | Dragon genes and forms |
 | `src/data/party.ts` | Characters, builds and masters |
 | `src/data/images.ts` | Every picture shown. Only confirmed art goes here |

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { CHARACTERS, ALL_SKILLS, CHARACTER_BY_ID, MASTER_BY_ID } from '../data/party';
+import { ENTRY_BY_ID, GENE_ENTRY } from '../data';
+import { CHARACTERS, ALL_SKILLS, CHARACTER_BY_ID, MASTER_BY_ID, type Character } from '../data/party';
 import { GENE_BY_ID } from '../data/genes';
 import type { CharacterId, GeneId, MasterId } from '../types/game';
 import { MAX_LEVEL, newTrainee, withLevel, withMaster, type Learned, type Trainee } from './training';
@@ -54,7 +55,7 @@ export function emptyState(): ProgressState {
     routesShown: {},
     genes: {},
     splice: [],
-    party: Object.fromEntries(CHARACTERS.map((c) => [c.id, newTrainee()])) as Record<CharacterId, Trainee>,
+    party: Object.fromEntries(CHARACTERS.map((c) => [c.id, newTrainee(c.joinLevel)])) as Record<CharacterId, Trainee>,
     learned: {},
     settings: { ...DEFAULT_SETTINGS },
   };
@@ -73,8 +74,8 @@ function safeStorage(): Storage | null {
 const isGene = (v: unknown): v is GeneId => GENE_BY_ID.has(v as GeneId);
 const isLevel = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= MAX_LEVEL;
 
-function normaliseTrainee(raw: unknown, builds: number): Trainee {
-  const base = newTrainee();
+function normaliseTrainee(raw: unknown, { builds: { length: builds }, joinLevel }: Character): Trainee {
+  const base = newTrainee(joinLevel);
   if (!raw || typeof raw !== 'object') return base;
   const t = raw as Record<string, unknown>;
   if (isLevel(t.level)) base.level = t.level;
@@ -118,12 +119,16 @@ export function normaliseState(raw: unknown): ProgressState {
   }
   if (r.genes && typeof r.genes === 'object') {
     for (const [k, v] of Object.entries(r.genes as Record<string, unknown>)) {
-      if (isGene(k) && typeof v === 'number' && Number.isFinite(v)) base.genes[k] = v;
+      if (!isGene(k) || typeof v !== 'number' || !Number.isFinite(v)) continue;
+      base.genes[k] = v;
+      // A gene ticked before its area was written also counts as that area's entry.
+      const entry = GENE_ENTRY.get(k)?.id;
+      if (entry) base.completed[entry] ??= v;
     }
   }
   if (Array.isArray(r.splice)) base.splice = [...new Set(r.splice.filter(isGene))].slice(0, MAX_SPLICE);
   if (r.party && typeof r.party === 'object') {
-    for (const c of CHARACTERS) base.party[c.id] = normaliseTrainee((r.party as Record<string, unknown>)[c.id], c.builds.length);
+    for (const c of CHARACTERS) base.party[c.id] = normaliseTrainee((r.party as Record<string, unknown>)[c.id], c);
   }
   if (r.learned && typeof r.learned === 'object') {
     for (const [k, v] of Object.entries(r.learned as Record<string, unknown>)) {
@@ -178,7 +183,13 @@ export function createProgressStore(storage: Storage | null = safeStorage()) {
       const completed = { ...state.completed };
       if (done) completed[id] = Date.now();
       else delete completed[id];
-      set({ ...state, completed });
+      const gene = ENTRY_BY_ID.get(id)?.gene;
+      const genes = { ...state.genes };
+      if (gene) {
+        if (done) genes[gene] = Date.now();
+        else delete genes[gene];
+      }
+      set({ ...state, completed, genes });
     },
     toggle(id: string) {
       this.setDone(id, !(id in state.completed));
@@ -204,9 +215,15 @@ export function createProgressStore(storage: Storage | null = safeStorage()) {
     },
     setGene(id: GeneId, collected: boolean) {
       const genes = { ...state.genes };
+      const completed = { ...state.completed };
+      const entry = GENE_ENTRY.get(id)?.id;
       if (collected) genes[id] = Date.now();
       else delete genes[id];
-      set({ ...state, genes });
+      if (entry) {
+        if (collected) completed[entry] = Date.now();
+        else delete completed[entry];
+      }
+      set({ ...state, genes, completed });
     },
     setSplice(splice: GeneId[]) {
       set({ ...state, splice });

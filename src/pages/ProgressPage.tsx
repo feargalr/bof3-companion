@@ -29,7 +29,7 @@ export function ProgressPage() {
         <ul className="mt-3 grid gap-3">
           {genesUnlocked(state) && <Row label="Dragon genes" t={tally(Object.keys(state.genes).length, TOTAL_GENES)} />}
           <Row label="Master skills" t={tally(Object.keys(state.learned).length, ALL_SKILLS.length)} />
-          {SECTIONS.filter((s) => bySection[s.id].total > 0).map((s) => (
+          {SECTIONS.filter((s) => s.id !== 'genes' && bySection[s.id].total > 0).map((s) => (
             <Row key={s.id} label={s.title} t={bySection[s.id]} />
           ))}
         </ul>

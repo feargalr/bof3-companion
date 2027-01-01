@@ -38,6 +38,7 @@ export function validateData(areas: Area[]): string[] {
       for (const l of e.learnFrom ?? []) {
         check(l.areas.length > 0 && l.areas.every((x) => areaOrder.has(x)), e.id, `unknown area for ${l.enemy}`);
       }
+      check((e.category === 'gene') === !!e.gene, e.id, 'genes, and only genes, need a gene id');
       check(e.sources.length > 0, e.id, 'needs a source');
       check(e.verification !== 'conflicting' || e.caveats?.length, e.id, 'must explain the disagreement in caveats');
       if (e.missability === 'permanent' || e.missability === 'conditional') {
@@ -62,10 +63,15 @@ export function validateData(areas: Area[]): string[] {
   for (const c of CHARACTERS) {
     check(areaOrder.has(c.joins), c.name, `unknown area "${c.joins}"`);
     for (const b of c.builds) {
+      for (const s of b.steps) {
+        const m = s.master && MASTERS.find((x) => x.id === s.master);
+        check(!m || orderOf(m.fromArea) <= orderOf(s.from), `${c.name}, ${b.name}`, `recommends ${s.master} before they can be reached`);
+      }
       const order = b.steps.map((s) => areaOrder.get(s.from) ?? -1);
       check(b.steps[0]?.from === c.joins, `${c.name}, ${b.name}`, 'first step must start where they join');
       check(order.every((n, i) => n > (order[i - 1] ?? -1)), `${c.name}, ${b.name}`, 'steps out of order or in an unknown area');
     }
+    check(!c.leavesAfter || orderOf(c.leavesAfter) >= orderOf(c.joins), c.name, `bad leavesAfter "${c.leavesAfter}"`);
     check(!c.imageId || imageById(c.imageId), c.name, `unknown image "${c.imageId}"`);
   }
   return issues;

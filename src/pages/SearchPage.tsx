@@ -6,7 +6,7 @@ import { SECTIONS, type SectionId } from '../lib/labels';
 import { useProgress } from '../lib/progress';
 import { href } from '../lib/router';
 import { buildIndex, search, searchAreas } from '../lib/search';
-import { isAreaRevealed } from '../lib/spoilers';
+import { genesUnlocked, isAreaRevealed } from '../lib/spoilers';
 
 const INDEX = buildIndex(ALL_AREAS);
 const TRY = ['Skill Ink', 'Silver Knife', 'Power Food', 'Influence', 'Mygas'];
@@ -45,7 +45,7 @@ export function SearchPage({ initialQuery = '' }: { initialQuery?: string }) {
         <div className="mt-3 flex gap-3">
           <select className="inp" aria-label="Type" value={section} onChange={(e) => setSection(e.target.value as SectionId | '')}>
             <option value="">Every type</option>
-            {SECTIONS.filter((s) => INDEX.some((r) => s.categories.includes(r.entry.category))).map((s) => (
+            {SECTIONS.filter((s) => (s.id !== 'genes' || genesUnlocked(state)) && INDEX.some((r) => s.categories.includes(r.entry.category))).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title}
               </option>

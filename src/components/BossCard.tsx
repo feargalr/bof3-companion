@@ -18,9 +18,11 @@ export function BossCard({ bosses, level }: { bosses: Boss[]; level?: string }) 
             <div className="foes mb-2">
               <div className="foe">
                 <h3 className="text-white">{b.name}</h3>
-                <span>
-                  <Lab>HP</Lab> {b.hp}
-                </span>
+                {b.hp && (
+                  <span>
+                    <Lab>HP</Lab> {b.hp}
+                  </span>
+                )}
                 <i />
               </div>
             </div>

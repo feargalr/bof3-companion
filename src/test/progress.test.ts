@@ -35,7 +35,8 @@ describe('saved progress', () => {
       party: { ryu: { level: 500, master: 'nobody', since: 40, build: 9 } },
       learned: { 'mygas.frost': 'ryu', 'mygas.typhoon': 'nobody' },
     });
-    expect(s.completed).toEqual({ ok: 1 });
+    // Flame also ticks its entry in the area that holds it.
+    expect(s.completed).toEqual({ ok: 1, 'p1.wyndia-dungeon.flame-gene': 1 });
     expect(s.genes).toEqual({ flame: 1 });
     expect(s.splice).toEqual(['flame']);
     expect(s.party.ryu).toEqual({ level: 1, master: null, since: 1, build: 0 });
