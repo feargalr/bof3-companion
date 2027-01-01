@@ -1,13 +1,14 @@
 import { ALL_AREAS } from '../data';
 import { useProgress } from '../lib/progress';
 import { href, type Route } from '../lib/router';
+import { genesUnlocked } from '../lib/spoilers';
 
 export function BottomNav({ route }: { route: Route }) {
-  const { lastAreaId } = useProgress();
+  const state = useProgress();
   const tabs: { label: string; to: Route; names: Route['name'][] }[] = [
     { label: 'Journey', to: { name: 'journey' }, names: ['journey'] },
-    { label: 'Checklist', to: { name: 'area', areaId: lastAreaId ?? ALL_AREAS[0].id }, names: ['area'] },
-    { label: 'Genes', to: { name: 'genes' }, names: ['genes'] },
+    { label: 'Checklist', to: { name: 'area', areaId: state.lastAreaId ?? ALL_AREAS[0].id }, names: ['area'] },
+    ...(genesUnlocked(state) ? [{ label: 'Genes', to: { name: 'genes' } as Route, names: ['genes' as const] }] : []),
     { label: 'Party', to: { name: 'party' }, names: ['party'] },
     { label: 'Progress', to: { name: 'progress' }, names: ['progress', 'about'] },
   ];

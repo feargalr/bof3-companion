@@ -111,10 +111,14 @@ export interface Area {
   visit: string;
   chapter: string;
   summary: string;
+  /** Short background on the place. Nothing beyond what this area itself reveals. */
+  lore: string[];
   /** Story steps, in order. */
   route: string[];
   party: CharacterId[];
   image?: ImageRef;
+  /** Screenshots from this part of the story. */
+  scenes?: { imageId: string; caption: string }[];
   bosses?: Boss[];
   /** What the guides suggest you be at, if they say. */
   level?: string;

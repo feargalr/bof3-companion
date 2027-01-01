@@ -43,6 +43,17 @@ export function AboutPage() {
             </li>
           ))}
         </ul>
+        <p className="recline pb-2">
+          The lore also draws on the game's own dialogue, as recorded in the{' '}
+          <a className="underline" href="https://lparchive.org/Breath-of-Fire-III/" target="_blank" rel="noreferrer">
+            Let's Play Archive
+          </a>
+          , and on the{' '}
+          <a className="underline" href="https://bof.fandom.com/wiki/Breath_of_Fire_III" target="_blank" rel="noreferrer">
+            Breath of Fire Wiki
+          </a>
+          .
+        </p>
       </Win>
       <Win title="Pictures">
         <p>

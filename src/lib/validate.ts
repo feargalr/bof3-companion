@@ -26,6 +26,8 @@ export function validateData(areas: Area[]): string[] {
     check(a.order === n, a.id, `order should be ${n}`);
     check(a.route.length > 0, a.id, 'no route');
     check(!a.image || imageById(a.image.imageId), a.id, `unknown image "${a.image?.imageId}"`);
+    check(a.lore.length > 0, a.id, 'no lore');
+    for (const s of a.scenes ?? []) check(imageById(s.imageId), a.id, `unknown image "${s.imageId}"`);
     for (const e of a.entries) {
       check(!entries.has(e.id), e.id, 'duplicate entry id');
       entries.set(e.id, e);

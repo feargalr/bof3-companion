@@ -4,7 +4,7 @@ import { ALL_AREAS, ALL_ENTRIES, AREA_INDEX, COVERAGE, getArea } from '../data';
 import { beforeYouLeave } from '../lib/missables';
 import { useProgress } from '../lib/progress';
 import { href } from '../lib/router';
-import { isAreaRevealed, shownLocation } from '../lib/spoilers';
+import { genesUnlocked, isAreaRevealed, shownLocation } from '../lib/spoilers';
 import { areaProgress, outstandingWarnings, progressOf } from '../lib/stats';
 import type { Area } from '../types/game';
 
@@ -35,7 +35,7 @@ export function JourneyPage() {
           <div className="mx-auto flex max-w-xl items-end justify-between gap-3">
             <div>
               <h1>Breath of Fire III Companion</h1>
-              <p className="on-art">Genes, masters and everything worth finding</p>
+              <p className="on-art">Masters, treasure and everything worth finding</p>
             </div>
             <a href={href({ name: 'search' })} className="btn">
               Search
@@ -65,7 +65,7 @@ export function JourneyPage() {
           </a>
         </Win>
 
-        <GeneStrip state={state} />
+        {genesUnlocked(state) && <GeneStrip state={state} />}
 
         {chapters.map((ch) => (
           <Win key={ch.title} title={ch.title} className="pb-1">

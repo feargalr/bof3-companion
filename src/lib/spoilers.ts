@@ -1,3 +1,4 @@
+import { ALL_AREAS } from '../data';
 import type { Area } from '../types/game';
 import type { ProgressState } from './progress';
 
@@ -18,3 +19,10 @@ export function shownLocation(
 ) {
   return area.hiddenLocation && !isAreaRevealed(areaIndex, state) ? area.hiddenLocation : area.location;
 }
+
+/** The first area that holds a dragon gene, or -1 while the guide doesn't reach one. */
+const FIRST_GENE_AREA = ALL_AREAS.findIndex((a) => a.entries.some((e) => e.category === 'gene'));
+
+/** Everything about dragon genes stays out of sight until you reach the first one. */
+export const genesUnlocked = (state: Pick<ProgressState, 'furthestAreaIndex'>, firstArea = FIRST_GENE_AREA) =>
+  firstArea >= 0 && state.furthestAreaIndex >= firstArea;

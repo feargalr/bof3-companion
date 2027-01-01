@@ -20,6 +20,16 @@ export const childhoodAreas: Area[] = [
       visit: 'The crystal breaks',
       chapter: WOODS,
       summary: 'Miners blast open a huge chrysm crystal and find a living dragon inside. You are the dragon.',
+      lore: [
+        'Chrysm is a rare ore full of magical energy, and people use it to power machines. It forms from the remains of magical creatures, dragons most of all.',
+        'Dragons are thought to have died out after a great war hundreds of years ago. The miners have seen odd egg-shaped lumps in the ore before, but never anything alive.',
+      ],
+      scenes: [
+        { imageId: 'mine-breath', caption: 'Whelp Breath clears the way' },
+        { imageId: 'mine-question', caption: 'Say what you like, he runs' },
+        { imageId: 'mine-foreman', caption: 'The foreman steps in' },
+        { imageId: 'mine-train', caption: 'Off by rail, for now' },
+      ],
       party: [],
       image: { imageId: 'mine-chrysm' },
       route: [
@@ -57,6 +67,12 @@ export const childhoodAreas: Area[] = [
       visit: 'Waking up',
       chapter: WOODS,
       summary: 'Ryu wakes alone in a tree house. Pick the woods clean on the way south to town.',
+      lore: [
+        'Rei lives here, in a tree house in the forest north of McNeil. He is a hunter, and one of the cat-like Woren. He shares the place with Teepo, an orphan he took in.',
+        'It has been a lean year and there is little left to hunt. Rei was stalking a boar for dinner when he found Ryu instead.',
+      ],
+      image: { imageId: 'tree-house' },
+      scenes: [{ imageId: 'woods-rei', caption: 'Rei hunting, just before he finds Ryu' }],
       party: ['ryu'],
       route: [
         'Save at the diary upstairs, then search the living room.',
@@ -161,6 +177,10 @@ export const childhoodAreas: Area[] = [
       visit: 'New friends',
       chapter: WOODS,
       summary: 'Rei and Teepo are being chased out of town as you arrive. They sort out some gear for Ryu, and all three set off together.',
+      lore: [
+        "McNeil is a farming village that shares its name with the mayor's family. This year's harvest was poor, so food is short and everyone is in a bad mood.",
+        'Rei and Teepo get by on stealing, and by now the whole village is watching out for them.',
+      ],
       party: ['ryu', 'rei', 'teepo'],
       route: [
         'Talk to Teepo near the weapon shop and watch Rei at work.',
@@ -299,6 +319,10 @@ export const childhoodAreas: Area[] = [
       visit: 'Honest work',
       chapter: WOODS,
       summary: 'An ambush goes badly, so the three of you rob an empty house instead. That goes badly too.',
+      lore: [
+        'With nothing left to take in town, Rei decides to try his luck with travellers on the road.',
+        'Bunyan is a woodsman with a cabin in Cedar Woods. He knows exactly what the boys get up to, and his view is simple: if you want to eat, you work.',
+      ],
       party: ['ryu', 'rei', 'teepo'],
       route: [
         'At the junction, go where the pointing hand shows and wait.',
@@ -355,6 +379,10 @@ export const childhoodAreas: Area[] = [
       visit: 'Kicking stones',
       chapter: GLAUS,
       summary: 'A short trail full of loose rocks. Keep Teepo in the lead and kick every one.',
+      lore: [
+        "Mt. Glaus is the big mountain north of the forest. Bunyan has sent Rei up there alone, on a job he won't explain to the others.",
+        'Ryu and Teepo were meant to stay behind and chop wood. Teepo has other ideas.',
+      ],
       party: ['ryu', 'teepo'],
       route: [
         'Enter the [?] area north-east of Cedar Woods and cross the bridge.',
@@ -421,6 +449,10 @@ export const childhoodAreas: Area[] = [
       visit: 'The climb',
       chapter: GLAUS,
       summary: 'Climb to the cabin and meet up with Rei. Something loud lives up here.',
+      lore: [
+        'Something has been attacking the village, and rumour says it lives on this mountain. In a year with so little food, that could finish McNeil.',
+        'Bunyan wants it killed, and he thinks Rei is strong enough to do it.',
+      ],
       party: ['ryu', 'rei', 'teepo'],
       level: '4 or higher, so Ryu knows Purify',
       route: [
@@ -507,6 +539,9 @@ export const childhoodAreas: Area[] = [
       visit: 'The blood trail',
       chapter: GLAUS,
       summary: 'Follow the trail into the caves and finish what you started.',
+      lore: [
+        'The beast is a Nue, a kind of chimera. The name comes from Japanese folklore, where the nue is a creature made from parts of several animals, known for its eerie cry at night.',
+      ],
       party: ['ryu', 'rei', 'teepo'],
       level: '6, or 7 for Teepo',
       route: [
@@ -606,6 +641,10 @@ export const childhoodAreas: Area[] = [
       visit: 'Spring',
       chapter: MANOR,
       summary: 'The town loves you now, for once. This is the best break in the chapter: fish, shop and find your first master.',
+      lore: [
+        'The hungry months are over. The animals are back, the fields are growing, and the villagers credit three boys they used to chase out of their kitchens.',
+        'Mygas, out in the clearing, is a wizard. He says he needs your money to carry on his journey, though he never seems to leave.',
+      ],
       party: ['ryu', 'rei', 'teepo'],
       image: { imageId: 'fishing' },
       level: '8 or 9 before you take the job',
@@ -704,6 +743,10 @@ export const childhoodAreas: Area[] = [
       visit: 'The grounds',
       chapter: MANOR,
       summary: 'Sneak past guards who mostly wish they were in bed. The ones carrying lanterns are the only real threat.',
+      lore: [
+        'The McNeils go back thirteen generations. The current one is the mayor, and the villagers say he taxes them far too heavily.',
+        'Loki, the man in the green cloak, has a plan: take the tax money and hand it back. He is very keen for someone else to do it.',
+      ],
       party: ['ryu', 'rei', 'teepo'],
       route: [
         'Search the hut, then follow the outer wall and examine the patched section.',
@@ -830,6 +873,10 @@ export const childhoodAreas: Area[] = [
       visit: 'Inside',
       chapter: MANOR,
       summary: 'Just Ryu and Teepo, in a big dark house where the old portraits hold a grudge.',
+      lore: [
+        'Each generation of McNeils has passed the family fortune to the next, and the older ones are still keeping an eye on it. You will meet the third, the eighth and the twelfth.',
+        'For all those taxes, a look through the shelves suggests the mayor is broke.',
+      ],
       party: ['ryu', 'teepo'],
       route: [
         'Take the door on the right of the entrance hall. Search that wing, then rest and save there.',
@@ -997,6 +1044,9 @@ export const childhoodAreas: Area[] = [
       visit: 'The roof',
       chapter: MANOR,
       summary: 'Cross the rooftops to the mayor\'s room, where the family is waiting for you.',
+      lore: [
+        "The mayor is the thirteenth McNeil, and the family's last hope of keeping its money. Even his ancestors aren't sure he is up to it.",
+      ],
       party: ['ryu', 'rei', 'teepo'],
       level: '9 or higher',
       route: [

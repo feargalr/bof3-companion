@@ -7,7 +7,7 @@ import { buildExport, exportFilename, parseImport } from '../lib/importExport';
 import { SECTIONS } from '../lib/labels';
 import { progressStore, useProgress, type ProgressState } from '../lib/progress';
 import { href } from '../lib/router';
-import { shownLocation } from '../lib/spoilers';
+import { genesUnlocked, shownLocation } from '../lib/spoilers';
 import { areaProgress, progressOf, sectionProgress, type Tally } from '../lib/stats';
 
 const KNOWN_IDS = new Set(ENTRY_BY_ID.keys());
@@ -27,7 +27,7 @@ export function ProgressPage() {
           {overall.done} of {overall.total} entries done, {overall.pct}% of the guide so far.
         </p>
         <ul className="mt-3 grid gap-3">
-          <Row label="Dragon genes" t={tally(Object.keys(state.genes).length, TOTAL_GENES)} />
+          {genesUnlocked(state) && <Row label="Dragon genes" t={tally(Object.keys(state.genes).length, TOTAL_GENES)} />}
           <Row label="Master skills" t={tally(Object.keys(state.learned).length, ALL_SKILLS.length)} />
           {SECTIONS.filter((s) => bySection[s.id].total > 0).map((s) => (
             <Row key={s.id} label={s.title} t={bySection[s.id]} />
@@ -165,7 +165,7 @@ function DataManagement({ state }: { state: ProgressState }) {
       )}
       {confirmReset ? (
         <Confirm
-          text="This clears every tick, gene, level and setting. Only a backup can bring them back."
+          text="This clears every tick, level and setting. Only a backup can bring them back."
           yes="Erase it all"
           no="Keep it"
           onNo={() => setConfirmReset(false)}

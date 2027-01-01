@@ -4,8 +4,8 @@ import { Notice } from './components/Notice';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { AREA_BY_ID, AREA_INDEX } from './data';
 import { useProgress } from './lib/progress';
-import { href, useRoute } from './lib/router';
-import { shownLocation } from './lib/spoilers';
+import { href, useRoute, type Route } from './lib/router';
+import { genesUnlocked, shownLocation } from './lib/spoilers';
 import { AboutPage } from './pages/AboutPage';
 import { AreaPage } from './pages/AreaPage';
 import { GenesPage } from './pages/GenesPage';
@@ -17,8 +17,9 @@ import { SearchPage } from './pages/SearchPage';
 const APP_TITLE = 'Breath of Fire III Companion';
 
 export default function App() {
-  const route = useRoute();
   const state = useProgress();
+  const asked = useRoute();
+  const route: Route = asked.name === 'genes' && !genesUnlocked(state) ? { name: 'journey' } : asked;
   const area = route.name === 'area' ? AREA_BY_ID.get(route.areaId) : undefined;
   const pageTitle =
     route.name === 'area'

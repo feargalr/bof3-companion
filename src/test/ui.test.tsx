@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { ALL_AREAS } from '../data';
 import { progressStore } from '../lib/progress';
+import { GenesPage } from '../pages/GenesPage';
 
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({ needRefresh: [false, () => {}], offlineReady: [false, () => {}], updateServiceWorker: () => {} }),
@@ -69,15 +70,35 @@ describe('app', () => {
     expect(screen.queryByText('Go back to Mygas!')).not.toBeInTheDocument();
   });
 
-  it('shows no picture for characters without confirmed art', () => {
+  it('pictures each character who has joined', () => {
     progressStore.visitArea('mcneil', 2);
     open('#/party');
     expect(screen.getByRole('heading', { name: 'Teepo' })).toBeInTheDocument();
-    expect(screen.getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual(['Ryu as a child']);
+    expect(screen.getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual(['Ryu as a child', 'Rei, with yellow hair and pointed ears', 'Teepo, a small boy with purple hair']);
+  });
+
+  it('keeps dragon genes out of sight before the first one', () => {
+    progressStore.updateSettings({ spoilers: 'all' });
+    for (const hash of ['#/', '#/genes', '#/progress', '#/area/manor-roof']) {
+      const { unmount } = open(hash);
+      expect(screen.queryByText(/dragon genes/i), hash).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Genes' })).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it('folds the steps away until asked, and remembers', async () => {
+    const { unmount } = open('#/area/dauna-mine');
+    expect(screen.queryByText(/Use Whelp Breath/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /What to do/ }));
+    expect(screen.getByText(/Use Whelp Breath/)).toBeInTheDocument();
+    unmount();
+    open('#/area/dauna-mine');
+    expect(screen.getByText(/Use Whelp Breath/)).toBeInTheDocument();
   });
 
   it('works out a splice once the genes are shown', async () => {
-    open('#/genes');
+    render(<GenesPage />);
     expect(screen.queryByText('Splice lab')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Show the first 8 genes/ }));
     await userEvent.click(screen.getByRole('button', { name: /^Trygon/ }));

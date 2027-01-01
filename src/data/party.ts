@@ -90,6 +90,7 @@ export const CHARACTERS: Character[] = [
     name: 'Rei',
     role: 'Speed and stealing',
     joins: 'mcneil',
+    imageId: 'rei',
     builds: [
       {
         name: 'Thief',
@@ -104,6 +105,7 @@ export const CHARACTERS: Character[] = [
     name: 'Teepo',
     role: 'Attack magic',
     joins: 'mcneil',
+    imageId: 'teepo',
     builds: [
       {
         name: 'Mage',

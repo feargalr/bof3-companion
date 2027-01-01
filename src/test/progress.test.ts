@@ -5,7 +5,7 @@ import { beforeYouLeave } from '../lib/missables';
 import { createProgressStore, emptyState, normaliseState, STORAGE_KEY } from '../lib/progress';
 import { href, parseHash, type Route } from '../lib/router';
 import { buildIndex, search } from '../lib/search';
-import { isAreaRevealed } from '../lib/spoilers';
+import { genesUnlocked, isAreaRevealed } from '../lib/spoilers';
 import { ALL_AREAS } from '../data';
 
 beforeEach(() => localStorage.clear());
@@ -80,6 +80,12 @@ describe('finding things', () => {
     const s = emptyState();
     expect(isAreaRevealed(1, s)).toBe(true);
     expect(isAreaRevealed(2, s)).toBe(false);
+  });
+
+  it('opens the genes on reaching the first area that holds one', () => {
+    expect(genesUnlocked({ furthestAreaIndex: 11 }, 12)).toBe(false);
+    expect(genesUnlocked({ furthestAreaIndex: 12 }, 12)).toBe(true);
+    expect(genesUnlocked({ furthestAreaIndex: 99 }, -1)).toBe(false);
   });
 
   it('round-trips every route', () => {

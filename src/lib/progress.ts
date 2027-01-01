@@ -32,6 +32,8 @@ export interface ProgressState {
   furthestAreaIndex: number;
   /** Collapsed section keys, e.g. "mcneil:items" */
   collapsed: Record<string, true>;
+  /** Areas whose walkthrough steps you have opened. */
+  routesShown: Record<string, true>;
   /** gene id -> epoch ms when collected */
   genes: Partial<Record<GeneId, number>>;
   /** What's currently in the splice lab. */
@@ -49,6 +51,7 @@ export function emptyState(): ProgressState {
     completed: {},
     furthestAreaIndex: 0,
     collapsed: {},
+    routesShown: {},
     genes: {},
     splice: [],
     party: Object.fromEntries(CHARACTERS.map((c) => [c.id, newTrainee()])) as Record<CharacterId, Trainee>,
@@ -96,6 +99,11 @@ export function normaliseState(raw: unknown): ProgressState {
   if (typeof r.lastAreaId === 'string') base.lastAreaId = r.lastAreaId;
   if (typeof r.furthestAreaIndex === 'number' && r.furthestAreaIndex >= 0) {
     base.furthestAreaIndex = Math.floor(r.furthestAreaIndex);
+  }
+  if (r.routesShown && typeof r.routesShown === 'object') {
+    for (const [k, v] of Object.entries(r.routesShown as Record<string, unknown>)) {
+      if (v === true) base.routesShown[k] = true;
+    }
   }
   if (r.collapsed && typeof r.collapsed === 'object') {
     for (const [k, v] of Object.entries(r.collapsed as Record<string, unknown>)) {
@@ -184,6 +192,12 @@ export function createProgressStore(storage: Storage | null = safeStorage()) {
       if (collapsed) next[key] = true;
       else delete next[key];
       set({ ...state, collapsed: next });
+    },
+    setRouteShown(areaId: string, shown: boolean) {
+      const next = { ...state.routesShown };
+      if (shown) next[areaId] = true;
+      else delete next[areaId];
+      set({ ...state, routesShown: next });
     },
     updateSettings(patch: Partial<Settings>) {
       set({ ...state, settings: { ...state.settings, ...patch } });

@@ -15,6 +15,14 @@ export const IMAGES = {
   'mine-chrysm': { file: 'images/mine-chrysm.jpg', width: 595, height: 278, alt: 'Two miners beside a huge violet chrysm crystal with a small dragon sealed inside', note: 'Game screenshot, Dauna Mine' },
   fishing: { file: 'images/fishing.jpg', width: 720, height: 548, alt: 'Ryu hauling on a fishing rod as a grinning Manillo surfaces', note: 'Official artwork' },
   ryu: { file: 'images/ryu.png', width: 192, height: 192, alt: 'Ryu as a child', note: 'Official artwork, cropped' },
+  rei: { file: 'images/rei.jpg', width: 192, height: 192, alt: 'Rei, with yellow hair and pointed ears', note: 'Game screenshot, Cedar Woods, cropped' },
+  teepo: { file: 'images/teepo.jpg', width: 192, height: 192, alt: 'Teepo, a small boy with purple hair', note: 'Game screenshot, Cedar Woods, cropped' },
+  'mine-breath': { file: 'images/mine-breath.jpg', width: 600, height: 450, alt: 'The young dragon breathing fire across the cavern at two miners', note: 'Game screenshot, Dauna Mine' },
+  'mine-question': { file: 'images/mine-question.jpg', width: 600, height: 450, alt: 'A miner asking the dragon if it is really a dragon, with Yes and No as answers', note: 'Game screenshot, Dauna Mine' },
+  'mine-foreman': { file: 'images/mine-foreman.jpg', width: 600, height: 450, alt: 'A huge horned foreman facing the dragon by the crane', note: 'Game screenshot, Dauna Mine' },
+  'mine-train': { file: 'images/mine-train.jpg', width: 600, height: 450, alt: 'The dragon in a cage on a small steam train', note: 'Game screenshot, Dauna Mine' },
+  'tree-house': { file: 'images/tree-house.jpg', width: 720, height: 370, alt: 'Teepo waiting at the table in the tree house, beside a lit fireplace', note: 'Game screenshot, Cedar Woods' },
+  'woods-rei': { file: 'images/woods-rei.jpg', width: 720, height: 384, alt: 'Rei hiding behind bushes near a wild boar', note: 'Game screenshot, Cedar Woods' },
 } satisfies Record<string, AppImage>;
 
 export const imageById = (id: string): AppImage | undefined => (IMAGES as Record<string, AppImage>)[id];

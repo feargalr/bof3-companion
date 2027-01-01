@@ -10,7 +10,7 @@ export function Notice() {
       </p>
       <p>
         Breath of Fire, its characters and story, and the official artwork and screenshots shown here, belong to Capcom. We
-        claim no ownership of them. The guide text, code and gene drawings were made for this project.
+        claim no ownership of them. The guide text, code and icons were made for this project.
       </p>
       <p>
         Rights holder with a concern?{' '}

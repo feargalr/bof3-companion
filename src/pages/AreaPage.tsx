@@ -4,14 +4,15 @@ import { BossCard } from '../components/BossCard';
 import { ChecklistSection } from '../components/ChecklistSection';
 import { GeneStrip } from '../components/GeneStrip';
 import { PartyStrip } from '../components/PartyStrip';
-import { Bar, Picture, Win } from '../components/ui';
+import { Bar, Picture, Plate, Win } from '../components/ui';
 import { ALL_AREAS, ALL_ENTRIES, AREA_INDEX, COVERAGE, getArea } from '../data';
 import { SECTIONS } from '../lib/labels';
 import { beforeYouLeave } from '../lib/missables';
 import { progressStore, useProgress } from '../lib/progress';
 import { href } from '../lib/router';
-import { isAreaRevealed, shownLocation } from '../lib/spoilers';
+import { genesUnlocked, isAreaRevealed, shownLocation } from '../lib/spoilers';
 import { areaProgress } from '../lib/stats';
+import type { Area } from '../types/game';
 
 export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string }) {
   const state = useProgress();
@@ -97,21 +98,18 @@ export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string
         </div>
       </header>
 
-      <Win title="What to do">
-        <ol className="grid gap-2">
-          {area.route.map((step, i) => (
-            <li key={step} className="flex gap-3">
-              <span className="px w-5 shrink-0 pt-px text-right text-gold">{i + 1}</span>
-              <span>{step}</span>
-            </li>
+      <Win title="Lore">
+        <div className="grid gap-2">
+          {area.lore.map((t) => (
+            <p key={t}>{t}</p>
           ))}
-        </ol>
+        </div>
       </Win>
 
-      <GeneStrip state={state} />
-      <p className="say -mt-2">
-        No dragon gene here. Ryu can't transform by choice yet, and his first gene comes with the story, so you can't miss it.
-      </p>
+      <Route area={area} shown={!!state.routesShown[area.id]} />
+      <Scenes area={area} />
+
+      {genesUnlocked(state) && <GeneStrip state={state} />}
 
       {area.party.length > 0 && <PartyStrip ids={area.party} state={state} />}
 
@@ -179,5 +177,47 @@ export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string
         </p>
       )}
     </div>
+  );
+}
+
+/** The walkthrough steps, folded away until asked for. */
+function Route({ area, shown }: { area: Area; shown: boolean }) {
+  return (
+    <section className={`win ${shown ? '' : 'pb-0'}`} aria-label="What to do">
+      <Plate>
+        <h2 className="flex-1">
+          <button type="button" aria-expanded={shown} aria-controls="route" onClick={() => progressStore.setRouteShown(area.id, !shown)}>
+            What to do
+            <span>{shown ? 'Hide' : 'Show'}</span>
+          </button>
+        </h2>
+      </Plate>
+      {shown && (
+        <ol id="route" className="grid gap-2">
+          {area.route.map((step, i) => (
+            <li key={step} className="flex gap-3">
+              <span className="px w-5 shrink-0 pt-px text-right text-gold">{i + 1}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Scenes({ area }: { area: Area }) {
+  if (!area.scenes) return null;
+  return (
+    <Win title="Scenes">
+      <div className={`grid gap-3 ${area.scenes.length > 1 ? 'grid-cols-2' : ''}`}>
+        {area.scenes.map((s) => (
+          <figure key={s.imageId}>
+            <Picture id={s.imageId} className="pf h-auto w-full" />
+            <figcaption className="mt-1.5 text-sm text-ink-2">{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </Win>
   );
 }
