@@ -16,7 +16,7 @@ export function PartyStrip({ ids, state }: { ids: CharacterId[]; state: Progress
           return (
             <li key={id}>
               <a href={href({ name: 'party' })} className="slot grid h-full content-center justify-items-center gap-0.5 px-1 py-2 text-center">
-                <Picture id={c.imageId} className="pf face mb-1 size-13.5" />
+                <Picture id={c.imageId} className="pf face mb-1 h-[98px] w-[78px]" />
                 <b className="px">{c.name}</b>
                 <span className="px">
                   <Lab>LV</Lab> {t.level}

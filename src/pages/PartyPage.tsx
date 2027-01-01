@@ -172,7 +172,7 @@ function CharacterCard({ c, number, masters, state }: { c: Character; number: nu
           </div>
           <p className="mt-1 text-sm text-ink-3">{master ? `${levels(trained)} trained with ${master.name}` : c.role}</p>
         </div>
-        <Picture id={c.imageId} className="pf face size-25" />
+        <Picture id={c.imageId} className="pf face h-[144px] w-[114px]" />
       </div>
 
       {masters.length > 0 && (

@@ -6,7 +6,7 @@ import { GeneStrip } from '../components/GeneStrip';
 import { PartyStrip } from '../components/PartyStrip';
 import { Bar, Picture, Plate, Win } from '../components/ui';
 import { ALL_AREAS, ALL_ENTRIES, AREA_INDEX, COVERAGE, getArea } from '../data';
-import { REGION_NAME } from '../data/regions';
+import { REGION_LOOK, REGION_NAME } from '../data/regions';
 import { SECTIONS } from '../lib/labels';
 import { beforeYouLeave } from '../lib/missables';
 import { progressStore, useProgress } from '../lib/progress';
@@ -62,10 +62,13 @@ export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string
   const left = beforeYouLeave(area, ALL_ENTRIES, state.completed).count;
   const { hideCompleted, spoilers } = state.settings;
 
+  const sky = !area.image && REGION_LOOK.get(area.region);
+
   return (
     <div className="grid gap-4">
-      <header className={`win ${area.image ? 'shot' : ''}`}>
+      <header className={`win ${area.image || sky ? 'shot' : ''}`}>
         <Picture id={area.image?.imageId} />
+        {sky && <div className="sky" aria-hidden="true" />}
         <div>
           <p className="text-ink-3">
             {REGION_NAME[area.region]}: {area.chapter}

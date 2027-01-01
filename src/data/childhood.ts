@@ -87,7 +87,10 @@ export const childhoodAreas: Area[] = [
         "Teepo is Brood as well, though he doesn't know it yet. Rei has taken in the last two dragon children without noticing.",
       ],
       image: { imageId: 'tree-house' },
-      scenes: [{ imageId: 'woods-rei', caption: 'Rei hunting, just before he finds Ryu' }],
+      scenes: [
+        { imageId: 'woods-rei', caption: 'Rei hunting, just before he finds Ryu' },
+        { imageId: 'map-woods', caption: 'Out of the trees, onto the world map' },
+      ],
       party: ['ryu'],
       route: [
         'Save at the diary upstairs, then search the living room.',
@@ -350,6 +353,10 @@ export const childhoodAreas: Area[] = [
       ],
       loreLater: [
         'Bunyan turns up in several Breath of Fire games. In the fourth he finds another badly hurt dragon in the woods and nurses him back to health, much as he will do for Ryu.',
+      ],
+      scenes: [
+        { imageId: 'bunyan-road', caption: 'The ambush. Bunyan wins.' },
+        { imageId: 'bunyan-house', caption: 'Caught at the cabin' },
       ],
       party: ['ryu', 'rei', 'teepo'],
       route: [

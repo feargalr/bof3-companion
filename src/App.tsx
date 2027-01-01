@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { Notice } from './components/Notice';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { AREA_BY_ID, AREA_INDEX } from './data';
+import { REGION_LOOK } from './data/regions';
 import { useProgress } from './lib/progress';
 import { href, useRoute, type Route } from './lib/router';
 import { genesUnlocked, shownLocation } from './lib/spoilers';
@@ -33,6 +34,17 @@ export default function App() {
     document.title = pageTitle ? `${pageTitle} | ${APP_TITLE}` : APP_TITLE;
   }, [pageTitle]);
 
+  // The look follows the area on screen, or the one you were last in.
+  const place = area ?? AREA_BY_ID.get(state.lastAreaId ?? '');
+  const look = place && REGION_LOOK.get(place.region);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (look) root.dataset.look = look;
+    else delete root.dataset.look;
+    const page = getComputedStyle(root).getPropertyValue('--page').trim();
+    if (page) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page);
+  }, [look]);
+
   // Area and skill pages manage their own scroll (deep links scroll to an entry).
   useEffect(() => {
     if (route.name !== 'area' && route.name !== 'skills') window.scrollTo({ top: 0, behavior: 'instant' });
@@ -50,7 +62,7 @@ export default function App() {
       </button>
       {route.name !== 'journey' && route.name !== 'search' && (
         <div className="pt-safe mx-auto flex max-w-xl items-center justify-between gap-3 px-3">
-          <a href={href({ name: 'journey' })} className="px">{APP_TITLE}</a>
+          <a href={href({ name: 'journey' })} className="ttl px">{APP_TITLE}</a>
           <a href={href({ name: 'search' })} className="btn">
             Search
           </a>

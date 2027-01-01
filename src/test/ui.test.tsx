@@ -166,6 +166,22 @@ describe('app', () => {
     expect(screen.getByRole('heading', { name: 'Teepo' })).toBeInTheDocument();
   });
 
+  it('changes the look with the region, and back again', () => {
+    const look = () => document.documentElement.dataset.look;
+    progressStore.updateSettings({ spoilers: 'all' });
+    for (const [hash, expected] of [
+      ['#/area/manor-roof', undefined],
+      ['#/area/wyndia', 'wyndia'],
+      ['#/skills', 'wyndia'], // pages without a place keep the last one
+      ['#/area/foot-of-boumore', 'wyndia-east'],
+      ['#/area/mcneil', undefined],
+    ] as const) {
+      const { unmount } = open(hash);
+      expect(look(), hash).toBe(expected);
+      unmount();
+    }
+  });
+
   it('folds the steps away until asked, and remembers', async () => {
     const { unmount } = open('#/area/dauna-mine');
     expect(screen.queryByText(/Use Whelp Breath/)).not.toBeInTheDocument();

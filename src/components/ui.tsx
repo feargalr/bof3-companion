@@ -5,9 +5,38 @@ import type { Missability, MissableKind } from '../types/game';
 
 function Leaf() {
   return (
-    <svg viewBox="0 0 11 11" aria-hidden="true">
+    <svg viewBox="0 0 11 11" aria-hidden="true" className="leaf">
       <path fill="#4d4a36" d="M0 5h2V3h2V1h3v1h2v2H8V3H6v2h5v2H6v2h2V8h1v2H7v1H4V9H2V7H0z" />
       <path fill="#c9c79d" d="M4 4h1v1H4zM4 7h1v1H4z" />
+    </svg>
+  );
+}
+
+/** Takes the leaf's place in Wyndia, home of the Wing Clan. Drawn one pixel per letter: light, mid, dark. */
+const WING = [
+  'LL.........',
+  'MLLLL......',
+  '.MMLLLLL...',
+  'LLMMMLLLLL.',
+  '.MLLLMMLLLL',
+  '..MMLLLMLLD',
+  '.LLMMLLLLDD',
+  '..MMLLLLDD.',
+  '...LMMLDD..',
+  '....MLDD...',
+  '.....D.....',
+];
+const WING_PATHS = Object.entries({ L: '#fff8e0', M: '#8f9cba', D: '#4a5578' }).map(([key, fill]) => ({
+  fill,
+  d: WING.flatMap((row, y) => [...row].map((c, x) => (c === key ? `M${x} ${y}h1v1h-1z` : ''))).join(''),
+}));
+
+function Wing() {
+  return (
+    <svg viewBox="0 0 11 11" aria-hidden="true" className="wing">
+      {WING_PATHS.map((p) => (
+        <path key={p.fill} {...p} />
+      ))}
     </svg>
   );
 }
@@ -17,6 +46,7 @@ export function Plate({ title, right, children }: { title?: string; right?: Reac
   return (
     <div className="plate">
       <Leaf />
+      <Wing />
       <div>
         {children ?? (
           <>
@@ -25,6 +55,7 @@ export function Plate({ title, right, children }: { title?: string; right?: Reac
           </>
         )}
       </div>
+      <Wing />
       <Leaf />
     </div>
   );
