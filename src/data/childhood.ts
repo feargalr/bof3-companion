@@ -21,8 +21,14 @@ export const childhoodAreas: Area[] = [
       chapter: WOODS,
       summary: 'Miners blast open a huge chrysm crystal and find a living dragon inside. You are the dragon.',
       lore: [
-        'Chrysm is a rare ore full of magical energy, and people use it to power machines. It forms from the remains of magical creatures, dragons most of all.',
-        'Dragons are thought to have died out after a great war hundreds of years ago. The miners have seen odd egg-shaped lumps in the ore before, but never anything alive.',
+        'Dauna Mine sits in a far corner of the world, and it may be the richest source of chrysm there is. Chrysm is a crystal full of magical energy. It drives machines and keeps daily life going, so the ore leaves here by the trainload.',
+        'The ore is made of the dead. Chrysm forms from the remains of living things, and the best of it comes from dragons. The miners are really digging through a graveyard, though few of them would put it that way.',
+        'Machines are everywhere, but hardly anyone understands them. People dig them up, patch them and keep them running without knowing who built them or how they work.',
+        'Dragons belong to old stories. Their people were called the Brood, and a great war hundreds of years ago is said to have wiped them out. Now it is winter, and two miners called Gary and Mogu have set their charges around an unusually large crystal.',
+      ],
+      loreLater: [
+        'The war was about 400 years ago. The goddess Myria told the Urkan people that the Brood would destroy the world, and made some of their warriors into Guardians to hunt them down. The Guardians later wondered why so many of the dragons had refused to fight back.',
+        'That makes the chrysm in this mine the Brood themselves. Ryu slept through those centuries inside the crystal, and when he touches the remains of other dragons, their power passes to him.',
       ],
       scenes: [
         { imageId: 'mine-breath', caption: 'Whelp Breath clears the way' },
@@ -68,8 +74,14 @@ export const childhoodAreas: Area[] = [
       chapter: WOODS,
       summary: 'Ryu wakes alone in a tree house. Pick the woods clean on the way south to town.',
       lore: [
-        'Rei lives here, in a tree house in the forest north of McNeil. He is a hunter, and one of the cat-like Woren. He shares the place with Teepo, an orphan he took in.',
-        'It has been a lean year and there is little left to hunt. Rei was stalking a boar for dinner when he found Ryu instead.',
+        'Cedar Woods covers the north of the Yraall Region, a quiet farming country a long way from any city. Most people here live off the fields or the forest, and this winter neither has much to give.',
+        "Rei lives in a tree house among the cedars. He is one of the Woren, a tiger-like people known for speed and strength, and you will meet very few others. He hunts when there is game and steals when there isn't.",
+        'Teepo is an orphan Rei found and took in, and the two of them are all the family either has. Rei was stalking a boar for dinner when he found a broken cage and a boy with no clothes and no story. He took the boy home.',
+        'Ryu dreams that night of people he has never met, and wakes to an empty house.',
+      ],
+      loreLater: [
+        'In the dream Ryu sees the goddess Myria, and Teepo as he will look years from now. Myria learns that a dragon is awake almost as soon as it happens, and she watches Ryu through his dreams from then on.',
+        "Teepo is Brood as well, though he doesn't know it yet. Rei has taken in the last two dragon children without noticing.",
       ],
       image: { imageId: 'tree-house' },
       scenes: [{ imageId: 'woods-rei', caption: 'Rei hunting, just before he finds Ryu' }],
@@ -178,8 +190,9 @@ export const childhoodAreas: Area[] = [
       chapter: WOODS,
       summary: 'Rei and Teepo are being chased out of town as you arrive. They sort out some gear for Ryu, and all three set off together.',
       lore: [
-        "McNeil is a farming village that shares its name with the mayor's family. This year's harvest was poor, so food is short and everyone is in a bad mood.",
-        'Rei and Teepo get by on stealing, and by now the whole village is watching out for them.',
+        'McNeil is the only real village in the region. It was founded by the McNeil family and still carries their name, and a McNeil is still in charge: the current mayor lives in a manor outside the village.',
+        "The harvest was poor, and something has been scaring the animals away, so there is little to eat from the fields or the forest. The mayor's taxes haven't dropped to match. They are the same in good years and bad.",
+        'So nobody has any patience left for two thieves. Rei and Teepo have stolen from nearly every kitchen here, and with so little food about, it has stopped being a nuisance and started to hurt.',
       ],
       party: ['ryu', 'rei', 'teepo'],
       route: [
@@ -320,8 +333,12 @@ export const childhoodAreas: Area[] = [
       chapter: WOODS,
       summary: 'An ambush goes badly, so the three of you rob an empty house instead. That goes badly too.',
       lore: [
-        'With nothing left to take in town, Rei decides to try his luck with travellers on the road.',
-        'Bunyan is a woodsman with a cabin in Cedar Woods. He knows exactly what the boys get up to, and his view is simple: if you want to eat, you work.',
+        'Yraall Road links McNeil and its farms to the rest of the world. Follow it far enough east and you reach Wyndia, a kingdom ruled by the Wing Clan. Its people once flew. Today very few are born with wings, and those wings are mostly for show.',
+        "With nothing left to take in the village, Rei decides to try robbing travellers instead. In a winter like this there aren't many of them.",
+        "The one they pick is Bunyan, a huge woodsman who lives alone in Cedar Woods. He has no time for thieves and a simple rule: if you don't work, you don't eat. He is also more worried about these boys than he lets on.",
+      ],
+      loreLater: [
+        'Bunyan turns up in several Breath of Fire games. In the fourth he finds another badly hurt dragon in the woods and nurses him back to health, much as he will do for Ryu.',
       ],
       party: ['ryu', 'rei', 'teepo'],
       route: [
@@ -380,8 +397,9 @@ export const childhoodAreas: Area[] = [
       chapter: GLAUS,
       summary: 'A short trail full of loose rocks. Keep Teepo in the lead and kick every one.',
       lore: [
-        "Mt. Glaus is the big mountain north of the forest. Bunyan has sent Rei up there alone, on a job he won't explain to the others.",
-        'Ryu and Teepo were meant to stay behind and chop wood. Teepo has other ideas.',
+        'Mt. Glaus is the big mountain north of the forest, and this trail is the way up. Few people have a reason to come here now that the animals have gone.',
+        'Bunyan caught all three boys in his cabin. Instead of throwing them out of the woods, he gave them work: an axe and a pile of logs for Ryu and Teepo, and a job on the mountain for Rei.',
+        "He wouldn't tell the younger two what the job was. Teepo is worried about Rei, and he isn't going to sit and wait.",
       ],
       party: ['ryu', 'teepo'],
       route: [
@@ -450,8 +468,13 @@ export const childhoodAreas: Area[] = [
       chapter: GLAUS,
       summary: 'Climb to the cabin and meet up with Rei. Something loud lives up here.',
       lore: [
-        'Something has been attacking the village, and rumour says it lives on this mountain. In a year with so little food, that could finish McNeil.',
-        'Bunyan wants it killed, and he thinks Rei is strong enough to do it.',
+        'A monster has been raiding the village, and the rumour is that it lives up here. It also explains the empty forest: the animals have fled, and the hunters have nothing to hunt.',
+        'Bunyan sent Rei to kill it, and sent him alone to keep Teepo and Ryu out of danger.',
+        "An old stone dragon stands beside the climbers' hut. Very few statues like it are left. Whatever people say about dragons now, somebody once thought one was worth carving.",
+      ],
+      loreLater: [
+        'The statue shows Ladon, the dragon god. Only two are known to have survived. Much later in the game he appears to Ryu and becomes the last of the masters.',
+        'Rei spent the night hunting in a shape he keeps secret, even from Teepo. He can turn into a weretiger: far stronger, and not fully in control.',
       ],
       party: ['ryu', 'rei', 'teepo'],
       level: '4 or higher, so Ryu knows Purify',
@@ -540,7 +563,9 @@ export const childhoodAreas: Area[] = [
       chapter: GLAUS,
       summary: 'Follow the trail into the caves and finish what you started.',
       lore: [
-        'The beast is a Nue, a kind of chimera. The name comes from Japanese folklore, where the nue is a creature made from parts of several animals, known for its eerie cry at night.',
+        'The caves run deep into Mt. Glaus, with a fast underground river through the middle. The beast knows them well, and it is hurt, so it has gone home.',
+        'It is called the Nue. The name comes from Japanese folklore, where a nue has the face of a monkey, the body of a raccoon dog, the legs of a tiger and a snake for a tail. Its eerie cry in the night was taken as a bad omen.',
+        'In the old Tale of the Heike, a nue came each night in a black cloud to torment the emperor, until the archer Yorimasa shot it down. This one has only ever been after food.',
       ],
       party: ['ryu', 'rei', 'teepo'],
       level: '6, or 7 for Teepo',
@@ -642,8 +667,13 @@ export const childhoodAreas: Area[] = [
       chapter: MANOR,
       summary: 'The town loves you now, for once. This is the best break in the chapter: fish, shop and find your first master.',
       lore: [
-        'The hungry months are over. The animals are back, the fields are growing, and the villagers credit three boys they used to chase out of their kitchens.',
-        'Mygas, out in the clearing, is a wizard. He says he needs your money to carry on his journey, though he never seems to leave.',
+        'The Nue was a mother. She had been raiding the village to feed her cubs, and never understood that they had already died. Bunyan knew. The boys had saved the village, but none of them felt like heroes on the walk home.',
+        'With her gone, the animals came back and spring followed. The fields are growing, and the villagers now offer food to the same three boys they used to chase out of their kitchens.',
+        'Look for the huge stump in the clearing west of the village. It was once a Yggdrasil, one of the great old trees of this world. Nobody says who cut it down. Mygas, a travelling wizard, has stopped beside it and is looking for students.',
+        'The waters here are home to the Manillo, fish-like people who are merchants to the bone. Use a Coin as bait and one will surface to trade, and it takes payment in fish.',
+      ],
+      loreLater: [
+        "The Yggdrasil trees share one ancient mind that watches over the world's forests. It can speak through the right companion, and it is one of the few things that Myria fears.",
       ],
       party: ['ryu', 'rei', 'teepo'],
       image: { imageId: 'fishing' },
@@ -744,8 +774,12 @@ export const childhoodAreas: Area[] = [
       chapter: MANOR,
       summary: 'Sneak past guards who mostly wish they were in bed. The ones carrying lanterns are the only real threat.',
       lore: [
-        'The McNeils go back thirteen generations. The current one is the mayor, and the villagers say he taxes them far too heavily.',
-        'Loki, the man in the green cloak, has a plan: take the tax money and hand it back. He is very keen for someone else to do it.',
+        'McNeil Manor has belonged to the family since the village was founded, thirteen generations ago. From the outside it still looks grand. Up close, the wall is falling down and the repairs are worse.',
+        'The mayor pays his staff as badly as he treats the village, and it shows. Half the guards would take a small bribe or an excuse to go to bed.',
+        "The plan comes from Loki, a villager who has noticed how much the boys enjoy being heroes: take back the tax money and return it to the people who paid it. He won't be joining them. He shares his name with the trickster of Norse myth.",
+      ],
+      loreLater: [
+        "Loki doesn't know who the mayor works with. McNeil has ties to a crime ring that reaches well beyond this region, and robbing him means robbing them. The villagers will be frightened enough to hand the money back.",
       ],
       party: ['ryu', 'rei', 'teepo'],
       route: [
@@ -874,8 +908,12 @@ export const childhoodAreas: Area[] = [
       chapter: MANOR,
       summary: 'Just Ryu and Teepo, in a big dark house where the old portraits hold a grudge.',
       lore: [
-        'Each generation of McNeils has passed the family fortune to the next, and the older ones are still keeping an eye on it. You will meet the third, the eighth and the twelfth.',
-        'For all those taxes, a look through the shelves suggests the mayor is broke.',
+        'The family portraits hang along the walls, and the family never really left. The McNeils who built this fortune are still guarding it: Kassen was the third of the line, and Galtel the twelfth.',
+        "To them the money isn't stolen. It is an inheritance, passed down for generations, and you are just two small burglars.",
+        'Have a look through the shelves as you go. For all those taxes, the accounts say the mayor is broke. Voices keep one of the staff awake at night, and nobody has warned Ryu and Teepo.',
+      ],
+      loreLater: [
+        'The money may not stay here long. The mayor is under the protection of a crime ring, and a good part of what he collects could be going to them.',
       ],
       party: ['ryu', 'teepo'],
       route: [
@@ -1045,7 +1083,13 @@ export const childhoodAreas: Area[] = [
       chapter: MANOR,
       summary: 'Cross the rooftops to the mayor\'s room, where the family is waiting for you.',
       lore: [
-        "The mayor is the thirteenth McNeil, and the family's last hope of keeping its money. Even his ancestors aren't sure he is up to it.",
+        'The mayor is the thirteenth McNeil, and the least of them. He spends his evenings chasing hired company around his rooms while the house falls apart beneath him.',
+        'His ancestors know exactly what he is. They are ashamed of him, but he is the last one holding the family name and its money, so they will fight for him anyway.',
+        'For Rei, Teepo and Ryu, this is the best night of their lives. They were thieves in winter and heroes by spring, and tonight they get to be both.',
+      ],
+      loreLater: [
+        'It is also their last night together. The mayor sends for two brothers, Balio and Sunder, who burn down the tree house and leave the boys for dead. Everything Ryu does for years afterwards begins with looking for the other two.',
+        'The secret under all of it is that the world is smaller than anyone here knows. Long ago a desert was swallowing everything. Myria split the land with an ocean to hold the sand back, and now sends over old machines for people to repair, so that they never learn to build their own. She feared the dragons because they were strong enough to undo it.',
       ],
       party: ['ryu', 'rei', 'teepo'],
       level: '9 or higher',

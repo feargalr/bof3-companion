@@ -98,13 +98,7 @@ export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string
         </div>
       </header>
 
-      <Win title="Lore">
-        <div className="grid gap-2">
-          {area.lore.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-      </Win>
+      <Lore key={area.id} area={area} spoilersAllowed={state.settings.spoilers === 'all'} />
 
       <Route area={area} shown={!!state.routesShown[area.id]} />
       <Scenes area={area} />
@@ -217,6 +211,32 @@ function Scenes({ area }: { area: Area }) {
             <figcaption className="mt-1.5 text-sm text-ink-2">{s.caption}</figcaption>
           </figure>
         ))}
+      </div>
+    </Win>
+  );
+}
+
+function Lore({ area, spoilersAllowed }: { area: Area; spoilersAllowed: boolean }) {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <Win title="Lore">
+      <div className="grid gap-3">
+        {area.lore.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+        {area.loreLater &&
+          (spoilersAllowed || revealed ? (
+            <div className="recline grid gap-3">
+              <h3 className="text-warn">What you learn later</h3>
+              {area.loreLater.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
+          ) : (
+            <button type="button" className="btn justify-self-start" onClick={() => setRevealed(true)}>
+              Deeper history (story spoilers)
+            </button>
+          ))}
       </div>
     </Win>
   );

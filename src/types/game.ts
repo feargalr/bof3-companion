@@ -111,8 +111,10 @@ export interface Area {
   visit: string;
   chapter: string;
   summary: string;
-  /** Short background on the place. Nothing beyond what this area itself reveals. */
+  /** World, history and story set-up. Nothing beyond what you could know on arriving. */
   lore: string[];
+  /** History the story only reveals later. Always behind a spoiler button. */
+  loreLater?: string[];
   /** Story steps, in order. */
   route: string[];
   party: CharacterId[];

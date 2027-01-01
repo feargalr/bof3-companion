@@ -70,6 +70,18 @@ describe('app', () => {
     expect(screen.queryByText('Go back to Mygas!')).not.toBeInTheDocument();
   });
 
+  it('keeps later history behind a spoiler button', async () => {
+    open('#/area/dauna-mine');
+    expect(screen.getByText(/the remains of living things/)).toBeInTheDocument();
+    expect(screen.queryByText(/Myria/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Deeper history/ }));
+    expect(screen.getByText(/The goddess Myria/)).toBeInTheDocument();
+  });
+
+  it('never names the hidden villain in lore shown by default', () => {
+    for (const a of ALL_AREAS) expect(a.lore.join(' ')).not.toMatch(/Myria|Guardian|Balio|Sunder|weretiger/);
+  });
+
   it('shows the plan for the chosen build, with later masters behind a spoiler', async () => {
     progressStore.visitArea('yraall-spring', 7);
     open('#/party');
