@@ -7,6 +7,7 @@ import { defineArea } from './define';
  * Directions follow the default camera angle.
  */
 
+const CRYSTAL = 'The Dragon in the Crystal';
 const WOODS = 'The Boy in the Woods';
 const GLAUS = 'The Beast of Mt. Glaus';
 const MANOR = 'The McNeil Job';
@@ -16,9 +17,10 @@ export const childhoodAreas: Area[] = [
     {
       id: 'dauna-mine',
       order: 1,
+      region: 'dauna',
       location: 'Dauna Mine',
       visit: 'The crystal breaks',
-      chapter: WOODS,
+      chapter: CRYSTAL,
       summary: 'Miners blast open a huge chrysm crystal and find a living dragon inside. You are the dragon.',
       lore: [
         'Dauna Mine sits in a far corner of the world, and it may be the richest source of chrysm there is. Chrysm is a crystal full of magical energy. It drives machines and keeps daily life going, so the ore leaves here by the trainload.',
@@ -69,6 +71,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'cedar-woods',
       order: 2,
+      region: 'yraall',
       location: 'Cedar Woods',
       visit: 'Waking up',
       chapter: WOODS,
@@ -185,6 +188,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'mcneil',
       order: 3,
+      region: 'yraall',
       location: 'McNeil',
       visit: 'New friends',
       chapter: WOODS,
@@ -251,6 +255,7 @@ export const childhoodAreas: Area[] = [
         name: 'Influence',
         category: 'skill',
         spot: 'Boss Goblin, Cedar Woods',
+        learnFrom: [{ enemy: 'Boss Goblin', areas: ['cedar-woods', 'manor-grounds'] }],
         description: 'Makes enemies turn on a target you pick. The best skill to learn this early.',
         locationDetails: 'Boss Goblins lead goblin packs in the woods. Beat the others first so it has time to use the skill.',
         missability: 'none',
@@ -261,6 +266,7 @@ export const childhoodAreas: Area[] = [
         name: 'Burn',
         category: 'skill',
         spot: 'Mage Goo, Cedar Woods',
+        learnFrom: [{ enemy: 'Mage Goo', areas: ['cedar-woods', 'yraall-road', 'road-to-glaus', 'mt-glaus'] }],
         description: 'A cheap fire attack on one enemy, for 1 AP.',
         missability: 'none',
         sources: ['davidk5', 'hlapierre', 'qumarsh', 'testa'],
@@ -270,6 +276,7 @@ export const childhoodAreas: Area[] = [
         name: 'Unmotivate',
         category: 'skill',
         spot: 'Goblin, Cedar Woods',
+        learnFrom: [{ enemy: 'Goblin', areas: ['cedar-woods', 'yraall-road'] }],
         description: 'The target loses the will to fight.',
         missability: 'none',
         sources: ['davidk5', 'hlapierre', 'qumarsh', 'testa'],
@@ -279,6 +286,7 @@ export const childhoodAreas: Area[] = [
         name: 'Blind',
         category: 'skill',
         spot: 'Ripper, Cedar Woods',
+        learnFrom: [{ enemy: 'Ripper', areas: ['cedar-woods', 'yraall-road', 'road-to-glaus', 'mt-glaus'] }],
         description: 'Makes the target miss more.',
         missability: 'none',
         sources: ['davidk5', 'hlapierre'],
@@ -288,6 +296,7 @@ export const childhoodAreas: Area[] = [
         name: 'Snooze',
         category: 'skill',
         spot: 'Eye Goo, Cedar Woods',
+        learnFrom: [{ enemy: 'Eye Goo', areas: ['cedar-woods', 'yraall-road', 'road-to-glaus', 'mt-glaus'] }],
         description: 'Restores a little HP and AP.',
         missability: 'none',
         sources: ['davidk5', 'testa'],
@@ -328,7 +337,9 @@ export const childhoodAreas: Area[] = [
     {
       id: 'yraall-road',
       order: 4,
+      region: 'yraall',
       location: "Yraall Road and Bunyan's House",
+      place: 'Yraall Road',
       visit: 'Honest work',
       chapter: WOODS,
       summary: 'An ambush goes badly, so the three of you rob an empty house instead. That goes badly too.',
@@ -392,6 +403,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'road-to-glaus',
       order: 5,
+      region: 'yraall',
       location: 'Road to Mt. Glaus',
       visit: 'Kicking stones',
       chapter: GLAUS,
@@ -463,6 +475,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'mt-glaus',
       order: 6,
+      region: 'yraall',
       location: 'Mt. Glaus',
       visit: 'The climb',
       chapter: GLAUS,
@@ -558,6 +571,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'glaus-caverns',
       order: 7,
+      region: 'yraall',
       location: 'Mt. Glaus Caverns',
       visit: 'The blood trail',
       chapter: GLAUS,
@@ -639,6 +653,7 @@ export const childhoodAreas: Area[] = [
         name: 'Gloom',
         category: 'skill',
         spot: 'Bat',
+        learnFrom: [{ enemy: 'Bat', areas: ['glaus-caverns', 'manor-roof'] }],
         description: 'Turns one target undead.',
         missability: 'none',
         sources: ['davidk5', 'testa'],
@@ -662,6 +677,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'yraall-spring',
       order: 8,
+      region: 'yraall',
       location: 'Yraall Region',
       visit: 'Spring',
       chapter: MANOR,
@@ -769,6 +785,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'manor-grounds',
       order: 9,
+      region: 'yraall',
       location: 'McNeil Manor',
       visit: 'The grounds',
       chapter: MANOR,
@@ -859,6 +876,7 @@ export const childhoodAreas: Area[] = [
         name: 'Snap',
         category: 'skill',
         spot: 'Pooch',
+        learnFrom: [{ enemy: 'Pooch', areas: ['manor-grounds'] }],
         description: 'Damages a target and lowers its Defense, for no AP.',
         missability: 'none',
         sources: ['davidk5', 'hlapierre', 'tricrokra', 'qumarsh'],
@@ -868,6 +886,7 @@ export const childhoodAreas: Area[] = [
         name: 'Jump',
         category: 'skill',
         spot: 'Rocky',
+        learnFrom: [{ enemy: 'Rocky', areas: ['manor-grounds'] }, { enemy: 'Roach', areas: ['manor-inside'] }],
         description: 'Random damage, for no AP. Useful on the ghosts indoors.',
         locationDetails: 'If you miss it here, the Roaches inside use it too.',
         missability: 'none',
@@ -903,6 +922,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'manor-inside',
       order: 10,
+      region: 'yraall',
       location: 'McNeil Manor',
       visit: 'Inside',
       chapter: MANOR,
@@ -1067,6 +1087,7 @@ export const childhoodAreas: Area[] = [
         name: 'Charge',
         category: 'skill',
         spot: 'Volt',
+        learnFrom: [{ enemy: 'Volt', areas: ['manor-inside'] }],
         description: "A free attack whose damage depends on the target's Defense.",
         missability: 'none',
         sources: ['davidk5', 'hlapierre', 'testa'],
@@ -1078,6 +1099,7 @@ export const childhoodAreas: Area[] = [
     {
       id: 'manor-roof',
       order: 11,
+      region: 'yraall',
       location: 'McNeil Manor',
       visit: 'The roof',
       chapter: MANOR,

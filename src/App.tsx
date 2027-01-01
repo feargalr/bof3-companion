@@ -13,6 +13,7 @@ import { JourneyPage } from './pages/JourneyPage';
 import { PartyPage } from './pages/PartyPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { SearchPage } from './pages/SearchPage';
+import { SkillsPage } from './pages/SkillsPage';
 
 const APP_TITLE = 'Breath of Fire III Companion';
 
@@ -32,9 +33,9 @@ export default function App() {
     document.title = pageTitle ? `${pageTitle} | ${APP_TITLE}` : APP_TITLE;
   }, [pageTitle]);
 
-  // Area pages manage their own scroll (deep links scroll to an entry).
+  // Area and skill pages manage their own scroll (deep links scroll to an entry).
   useEffect(() => {
-    if (route.name !== 'area') window.scrollTo({ top: 0, behavior: 'instant' });
+    if (route.name !== 'area' && route.name !== 'skills') window.scrollTo({ top: 0, behavior: 'instant' });
   }, [route.name]);
 
   return (
@@ -60,6 +61,7 @@ export default function App() {
         <div className="mx-auto mt-3 max-w-xl px-3">
           {route.name === 'area' && <AreaPage key={route.areaId} areaId={route.areaId} entryId={route.entryId} />}
           {route.name === 'genes' && <GenesPage />}
+          {route.name === 'skills' && <SkillsPage key={route.entryId ?? ''} entryId={route.entryId} />}
           {route.name === 'party' && <PartyPage />}
           {route.name === 'search' && <SearchPage key={route.q ?? ''} initialQuery={route.q} />}
           {route.name === 'progress' && <ProgressPage />}

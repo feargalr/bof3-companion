@@ -6,12 +6,14 @@ import { GeneStrip } from '../components/GeneStrip';
 import { PartyStrip } from '../components/PartyStrip';
 import { Bar, Picture, Plate, Win } from '../components/ui';
 import { ALL_AREAS, ALL_ENTRIES, AREA_INDEX, COVERAGE, getArea } from '../data';
+import { REGION_NAME } from '../data/regions';
 import { SECTIONS } from '../lib/labels';
 import { beforeYouLeave } from '../lib/missables';
 import { progressStore, useProgress } from '../lib/progress';
-import { href } from '../lib/router';
+import { entryHref, href } from '../lib/router';
+import { skillsAt } from '../lib/skills';
 import { genesUnlocked, isAreaRevealed, shownLocation } from '../lib/spoilers';
-import { areaProgress } from '../lib/stats';
+import { areaProgress, type Completed } from '../lib/stats';
 import type { Area } from '../types/game';
 
 export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string }) {
@@ -65,7 +67,9 @@ export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string
       <header className={`win ${area.image ? 'shot' : ''}`}>
         <Picture id={area.image?.imageId} />
         <div>
-          <p className="text-ink-3">{area.chapter}</p>
+          <p className="text-ink-3">
+            {REGION_NAME[area.region]}: {area.chapter}
+          </p>
           <h1>{area.location}</h1>
           <p className="px text-gold">{area.visit}</p>
           <p className="mt-2 text-ink-2">{area.summary}</p>
@@ -107,7 +111,9 @@ export function AreaPage({ areaId, entryId }: { areaId: string; entryId?: string
 
       {area.party.length > 0 && <PartyStrip ids={area.party} state={state} />}
 
-      {SECTIONS.map((s) => {
+      <SkillsHere area={area} completed={state.completed} />
+
+      {SECTIONS.filter((s) => s.id !== 'skills').map((s) => {
         const entries = area.entries.filter((e) => s.categories.includes(e.category));
         const key = `${area.id}:${s.id}`;
         return (
@@ -197,6 +203,26 @@ function Route({ area, shown }: { area: Area; shown: boolean }) {
         </ol>
       )}
     </section>
+  );
+}
+
+/** Names the skills on offer here; the ticks live on the Skills page. */
+function SkillsHere({ area, completed }: { area: Area; completed: Completed }) {
+  const skills = skillsAt(area.id, ALL_ENTRIES.filter((e) => e.category === 'skill'));
+  if (!skills.length) return null;
+  return (
+    <Win title="Skills to learn here" right={`${skills.filter((e) => e.id in completed).length}/${skills.length}`}>
+      <ul className="flex flex-wrap gap-2">
+        {skills.map((e) => (
+          <li key={e.id}>
+            <a href={entryHref(e)} className={`tab ${e.id in completed ? 'text-good!' : 'text-white!'}`}>
+              {e.name}
+              {e.id in completed && <span className="sr-only"> (learned)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Win>
   );
 }
 

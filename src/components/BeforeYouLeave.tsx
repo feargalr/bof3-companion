@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ALL_ENTRIES, AREA_BY_ID } from '../data';
 import { beforeYouLeave } from '../lib/missables';
-import { href } from '../lib/router';
+import { entryHref } from '../lib/router';
 import { areaProgress, type Completed } from '../lib/stats';
 import type { Area, ChecklistEntry } from '../types/game';
 
@@ -48,7 +48,7 @@ function List({ title, entries, areaId }: { title?: string; entries: ChecklistEn
       <ul>
         {entries.map((e) => (
           <li key={e.id}>
-            <a href={href({ name: 'area', areaId: e.areaId, entryId: e.id })} className="block py-1.5">
+            <a href={entryHref(e)} className="block py-1.5">
               <span className="underline">{e.name}</span>{' '}
               <span className="text-sm text-ink-3">
                 {e.areaId !== areaId ? `${AREA_BY_ID.get(e.areaId)?.location}: ` : ''}

@@ -93,6 +93,8 @@ describe('finding things', () => {
       { name: 'journey' },
       { name: 'area', areaId: 'mcneil', entryId: 'p1.mcneil.burn' },
       { name: 'genes' },
+      { name: 'skills' },
+      { name: 'skills', entryId: 'p1.mcneil.burn' },
       { name: 'party' },
       { name: 'search', q: 'skill ink' },
       { name: 'progress' },

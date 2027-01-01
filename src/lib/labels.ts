@@ -20,7 +20,7 @@ export type SectionId = 'genes' | 'items' | 'skills' | 'steals' | 'activities' |
 export const SECTIONS: { id: SectionId; title: string; categories: Category[] }[] = [
   { id: 'genes', title: 'Dragon genes', categories: ['gene'] },
   { id: 'items', title: 'Treasure', categories: ['treasure', 'hidden-item', 'key-item'] },
-  { id: 'skills', title: 'Skills to Examine', categories: ['skill'] },
+  { id: 'skills', title: 'Enemy skills', categories: ['skill'] },
   { id: 'steals', title: 'Worth stealing', categories: ['steal'] },
   { id: 'activities', title: 'Things to do', categories: ['master', 'fishing', 'minigame', 'sidequest'] },
   { id: 'shops', title: 'Shopping', categories: ['shop'] },

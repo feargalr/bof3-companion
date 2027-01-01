@@ -1,6 +1,7 @@
 import { GeneStrip } from '../components/GeneStrip';
 import { Bar, Picture, Win } from '../components/ui';
 import { ALL_AREAS, ALL_ENTRIES, AREA_INDEX, COVERAGE, getArea } from '../data';
+import { REGION_NAME, type RegionId } from '../data/regions';
 import { beforeYouLeave } from '../lib/missables';
 import { useProgress } from '../lib/progress';
 import { href } from '../lib/router';
@@ -20,11 +21,13 @@ export function JourneyPage() {
     completed,
   ).length;
 
-  const chapters: { title: string; areas: Area[] }[] = [];
+  // In story order, so a region you come back to later gets a second window.
+  const visits: { region: RegionId; chapters: { title: string; areas: Area[] }[] }[] = [];
   for (const a of ALL_AREAS) {
-    const last = chapters.at(-1);
-    if (last?.title === a.chapter) last.areas.push(a);
-    else chapters.push({ title: a.chapter, areas: [a] });
+    if (visits.at(-1)?.region !== a.region) visits.push({ region: a.region, chapters: [] });
+    const { chapters } = visits.at(-1)!;
+    if (chapters.at(-1)?.title !== a.chapter) chapters.push({ title: a.chapter, areas: [] });
+    chapters.at(-1)!.areas.push(a);
   }
 
   return (
@@ -67,37 +70,44 @@ export function JourneyPage() {
 
         {genesUnlocked(state) && <GeneStrip state={state} />}
 
-        {chapters.map((ch) => (
-          <Win key={ch.title} title={ch.title} className="pb-1">
-            <ol className="rows -mt-2">
-              {ch.areas.map((a) => {
-                const idx = AREA_INDEX.get(a.id)!;
-                const revealed = isAreaRevealed(idx, state);
-                const p = areaProgress(a, completed);
-                const left = idx <= reached ? beforeYouLeave(a, ALL_ENTRIES, completed).count : 0;
-                const here = a.id === current?.id;
-                return (
-                  <li key={a.id}>
-                    <a
-                      href={href({ name: 'area', areaId: a.id })}
-                      aria-current={here ? 'location' : undefined}
-                      className={`flex min-h-14 items-center gap-2 py-2 ${here ? 'here' : ''}`}
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className={`px block ${here ? 'text-gold' : 'text-white'}`}>{shownLocation(a, idx, state)}</span>
-                        <span className="block text-sm text-ink-3">
-                          {revealed ? a.visit : 'Hidden until you get closer'}
-                          {left > 0 && <span className="text-warn">, {left} to get first</span>}
-                        </span>
-                      </span>
-                      <span className={`px ${p.done === p.total ? 'text-good' : 'text-ink-2'}`}>
-                        {p.done}/{p.total}
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ol>
+        {visits.map((v) => (
+          <Win key={v.chapters[0].areas[0].id} title={REGION_NAME[v.region]} className="pb-1">
+            <div className="grid gap-4">
+              {v.chapters.map((ch) => (
+                <div key={ch.title}>
+                  <h3 className="lab">{ch.title}</h3>
+                  <ol className="rows">
+                    {ch.areas.map((a) => {
+                      const idx = AREA_INDEX.get(a.id)!;
+                      const revealed = isAreaRevealed(idx, state);
+                      const p = areaProgress(a, completed);
+                      const left = idx <= reached ? beforeYouLeave(a, ALL_ENTRIES, completed).count : 0;
+                      const here = a.id === current?.id;
+                      return (
+                        <li key={a.id}>
+                          <a
+                            href={href({ name: 'area', areaId: a.id })}
+                            aria-current={here ? 'location' : undefined}
+                            className={`flex min-h-14 items-center gap-2 py-2 ${here ? 'here' : ''}`}
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className={`px block ${here ? 'text-gold' : 'text-white'}`}>{shownLocation(a, idx, state)}</span>
+                              <span className="block text-sm text-ink-3">
+                                {revealed ? a.visit : 'Hidden until you get closer'}
+                                {left > 0 && <span className="text-warn">, {left} to get first</span>}
+                              </span>
+                            </span>
+                            <span className={`px ${p.done === p.total ? 'text-good' : 'text-ink-2'}`}>
+                              {p.done}/{p.total}
+                            </span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              ))}
+            </div>
           </Win>
         ))}
         <p className="say">

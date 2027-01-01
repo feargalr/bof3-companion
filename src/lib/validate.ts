@@ -34,6 +34,10 @@ export function validateData(areas: Area[]): string[] {
       const prefix = `p${a.part}.${a.id}.`;
       check(e.id.startsWith(prefix) && SLUG.test(e.id.slice(prefix.length)), e.id, 'malformed id');
       check(e.name.trim() && e.description.trim(), e.id, 'missing name or description');
+      check((e.category === 'skill') === !!e.learnFrom?.length, e.id, 'skills, and only skills, need learnFrom');
+      for (const l of e.learnFrom ?? []) {
+        check(l.areas.length > 0 && l.areas.every((x) => areaOrder.has(x)), e.id, `unknown area for ${l.enemy}`);
+      }
       check(e.sources.length > 0, e.id, 'needs a source');
       check(e.verification !== 'conflicting' || e.caveats?.length, e.id, 'must explain the disagreement in caveats');
       if (e.missability === 'permanent' || e.missability === 'conditional') {

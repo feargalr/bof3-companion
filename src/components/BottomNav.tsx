@@ -8,6 +8,7 @@ export function BottomNav({ route }: { route: Route }) {
   const tabs: { label: string; to: Route; names: Route['name'][] }[] = [
     { label: 'Journey', to: { name: 'journey' }, names: ['journey'] },
     { label: 'Checklist', to: { name: 'area', areaId: state.lastAreaId ?? ALL_AREAS[0].id }, names: ['area'] },
+    { label: 'Skills', to: { name: 'skills' }, names: ['skills'] },
     ...(genesUnlocked(state) ? [{ label: 'Genes', to: { name: 'genes' } as Route, names: ['genes' as const] }] : []),
     { label: 'Party', to: { name: 'party' }, names: ['party'] },
     { label: 'Progress', to: { name: 'progress' }, names: ['progress', 'about'] },

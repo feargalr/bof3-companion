@@ -82,6 +82,28 @@ describe('app', () => {
     for (const a of ALL_AREAS) expect(a.lore.join(' ')).not.toMatch(/Myria|Guardian|Balio|Sunder|weretiger/);
   });
 
+  it('lists skills by region and keeps later ones out of sight', async () => {
+    progressStore.visitArea('mcneil', 2);
+    open('#/skills');
+    const yraall = within(screen.getByRole('region', { name: 'Yraall Region' }));
+    // Mt. Glaus and the manor aren't revealed yet, so neither are their places or skills.
+    expect(yraall.getByText('Mage Goo: Cedar Woods, Yraall Road')).toBeInTheDocument();
+    expect(yraall.queryByText('Snap')).not.toBeInTheDocument();
+    expect(screen.getByText(/4 more skills are waiting/)).toBeInTheDocument();
+    await userEvent.click(yraall.getByRole('checkbox', { name: 'Burn' }));
+    expect(progressStore.isDone('p1.mcneil.burn')).toBe(true);
+  });
+
+  it('points from an area to its skills without listing them as area entries', () => {
+    progressStore.setDone('p1.mcneil.burn', true);
+    progressStore.visitArea('yraall-road', 3);
+    open('#/area/yraall-road');
+    const here = within(screen.getByRole('region', { name: 'Skills to learn here' }));
+    expect(here.getByText('1/4')).toBeInTheDocument();
+    expect(here.getByRole('link', { name: /Burn.*learned/ })).toHaveAttribute('href', '#/skills?entry=p1.mcneil.burn');
+    expect(screen.queryByRole('checkbox', { name: 'Burn' })).not.toBeInTheDocument();
+  });
+
   it('shows the plan for the chosen build, with later masters behind a spoiler', async () => {
     progressStore.visitArea('yraall-spring', 7);
     open('#/party');

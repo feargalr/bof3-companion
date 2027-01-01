@@ -1,3 +1,5 @@
+import type { RegionId } from '../data/regions';
+
 /**
  * Game-content schema. Content lives in src/data and is kept separate from
  * application logic. Entry, gene, master and skill IDs are persisted in
@@ -85,6 +87,8 @@ export interface ChecklistEntry {
   caveats?: string[];
   requires?: string[];
   spoilerText?: string;
+  /** Skills only: who teaches it, and the areas where you meet them. */
+  learnFrom?: { enemy: string; areas: string[] }[];
   verification: Verification;
   sources: SourceId[];
 }
@@ -105,7 +109,10 @@ export interface Area {
   part: PartNumber;
   /** 1-based, contiguous within the part. */
   order: number;
+  region: RegionId;
   location: string;
+  /** Shorter name for lists of where enemies live. */
+  place?: string;
   /** Shown instead of `location` until revealed, when the name itself is a spoiler. */
   hiddenLocation?: string;
   visit: string;

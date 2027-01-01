@@ -4,7 +4,7 @@ import { SOURCES } from '../data/sources';
 import { CATEGORY_LABEL, KIND_EXPLAINER, MISSABILITY_LABEL } from '../lib/labels';
 import { PRIORITY_LABEL, warningPriority } from '../lib/priority';
 import { progressStore } from '../lib/progress';
-import { href } from '../lib/router';
+import { entryHref } from '../lib/router';
 import type { Completed } from '../lib/stats';
 import type { ChecklistEntry } from '../types/game';
 import { CheckBox, MissableBadge } from './ui';
@@ -16,6 +16,8 @@ interface Props {
   highlight?: boolean;
   /** Name the area too (search results). */
   showArea?: boolean;
+  /** Replaces the usual line under the name. */
+  subtitle?: string;
 }
 
 const VERIFICATION_TEXT = {
@@ -24,7 +26,7 @@ const VERIFICATION_TEXT = {
   conflicting: 'Guides disagree',
 } as const;
 
-export function EntryRow({ entry, completed, spoilersAllowed, highlight, showArea }: Props) {
+export function EntryRow({ entry, completed, spoilersAllowed, highlight, showArea, subtitle }: Props) {
   const [open, setOpen] = useState(!!highlight);
   const [revealed, setRevealed] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
@@ -50,8 +52,7 @@ export function EntryRow({ entry, completed, spoilersAllowed, highlight, showAre
           <span className="min-w-0 flex-1">
             <span className={`px block ${done ? 'text-ink-3' : 'text-white'}`}>{entry.name}</span>
             <span className="block text-sm text-ink-3">
-              {showArea && area ? `${area.location}: ` : ''}
-              {entry.spot ?? CATEGORY_LABEL[entry.category]}
+              {subtitle ?? `${showArea && area ? `${area.location}: ` : ''}${entry.spot ?? CATEGORY_LABEL[entry.category]}`}
             </span>
             {!done && <MissableBadge missability={entry.missability} kind={entry.missableKind} />}
           </span>
@@ -74,7 +75,7 @@ export function EntryRow({ entry, completed, spoilersAllowed, highlight, showAre
                   return (
                     dep && (
                       <li key={r}>
-                        <a className="underline" href={href({ name: 'area', areaId: dep.areaId, entryId: dep.id })}>
+                        <a className="underline" href={entryHref(dep)}>
                           {dep.name}
                         </a>{' '}
                         <span className={r in completed ? 'text-good' : 'text-lab'}>{r in completed ? '(done)' : '(not yet)'}</span>
@@ -112,8 +113,8 @@ export function EntryRow({ entry, completed, spoilersAllowed, highlight, showAre
             {VERIFICATION_TEXT[entry.verification]}: {entry.sources.map((s) => SOURCES[s].author).join(', ')}
           </p>
           {showArea && (
-            <a href={href({ name: 'area', areaId: entry.areaId, entryId: entry.id })} className="inline-block py-1 text-gold underline">
-              Open in checklist
+            <a href={entryHref(entry)} className="inline-block py-1 text-gold underline">
+              {entry.category === 'skill' ? 'Open in skills' : 'Open in checklist'}
             </a>
           )}
         </div>

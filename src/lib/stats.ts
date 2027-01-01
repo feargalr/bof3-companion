@@ -16,7 +16,9 @@ export function progressOf(entries: ChecklistEntry[], completed: Completed): Tal
   return { done, total, pct: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
-export const areaProgress = (a: Area, completed: Completed) => progressOf(a.entries, completed);
+/** What an area's own page lists. Skills are counted on the Skills page instead. */
+export const areaProgress = (a: Area, completed: Completed) =>
+  progressOf(a.entries.filter((e) => e.category !== 'skill'), completed);
 
 export const sectionProgress = (entries: ChecklistEntry[], completed: Completed) =>
   Object.fromEntries(
