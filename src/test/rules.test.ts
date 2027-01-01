@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FORMS } from '../data/genes';
+import { CHARACTER_BY_ID } from '../data/party';
+import { currentStep } from '../lib/builds';
 import { resolveSplice, toggleInSplice } from '../lib/splice';
 import { levelsTrained, nextSkill, readySkills, withLevel, withMaster, type Trainee } from '../lib/training';
 
@@ -49,5 +51,21 @@ describe('training', () => {
   it('keeps levels between where training began and 99', () => {
     expect(withLevel(withMaster(fresh, 'mygas'), 2).level).toBe(8);
     expect(withLevel(fresh, 200).level).toBe(99);
+  });
+});
+
+describe('build plans', () => {
+  const [dragon, fighter] = CHARACTER_BY_ID.get('ryu')!.builds;
+
+  it('follows the story', () => {
+    expect(currentStep(dragon, undefined).from).toBe('cedar-woods');
+    expect(currentStep(dragon, 'mcneil').from).toBe('cedar-woods');
+    expect(currentStep(dragon, 'glaus-caverns').from).toBe('mt-glaus');
+    expect(currentStep(dragon, 'manor-roof').from).toBe('manor-grounds');
+  });
+
+  it('holds a fighter back where a dragon starts leveling', () => {
+    expect(currentStep(dragon, 'yraall-spring').levels).toBe('up');
+    expect(currentStep(fighter, 'yraall-spring').levels).toBe('low');
   });
 });

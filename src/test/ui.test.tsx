@@ -70,6 +70,19 @@ describe('app', () => {
     expect(screen.queryByText('Go back to Mygas!')).not.toBeInTheDocument();
   });
 
+  it('shows the plan for the chosen build, with later masters behind a spoiler', async () => {
+    progressStore.visitArea('yraall-spring', 7);
+    open('#/party');
+    const ryu = within(screen.getByRole('region', { name: "Ryu's build" }));
+    expect(ryu.getByText('Level up')).toBeInTheDocument();
+    await userEvent.click(ryu.getByRole('button', { name: 'Fighter' }));
+    expect(ryu.getByText('Stay low level')).toBeInTheDocument();
+    expect(ryu.getByText(/Skip Mygas/)).toBeInTheDocument();
+    expect(ryu.queryByText(/Bunyan/)).not.toBeInTheDocument();
+    await userEvent.click(ryu.getByRole('button', { name: /Plan ahead/ }));
+    expect(ryu.getByText(/Bunyan/)).toBeInTheDocument();
+  });
+
   it('pictures each character who has joined', () => {
     progressStore.visitArea('mcneil', 2);
     open('#/party');

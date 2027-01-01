@@ -52,6 +52,14 @@ export function AboutPage() {
           <a className="underline" href="https://bof.fandom.com/wiki/Breath_of_Fire_III" target="_blank" rel="noreferrer">
             Breath of Fire Wiki
           </a>
+          . Build advice also draws on{' '}
+          <a className="underline" href="https://wetjunk.blogspot.com/2019/03/breath-of-fire-3-strats.html" target="_blank" rel="noreferrer">
+            Breath of Fire 3 Strats
+          </a>{' '}
+          and{' '}
+          <a className="underline" href="https://almarsguides.com/retro/walkthroughs/ps1/games/breathoffireiii/masters/" target="_blank" rel="noreferrer">
+            Almar's Guides
+          </a>
           .
         </p>
       </Win>

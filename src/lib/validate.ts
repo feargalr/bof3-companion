@@ -57,6 +57,11 @@ export function validateData(areas: Area[]): string[] {
   for (const m of MASTERS) check(areaOrder.has(m.fromArea), m.name, `unknown area "${m.fromArea}"`);
   for (const c of CHARACTERS) {
     check(areaOrder.has(c.joins), c.name, `unknown area "${c.joins}"`);
+    for (const b of c.builds) {
+      const order = b.steps.map((s) => areaOrder.get(s.from) ?? -1);
+      check(b.steps[0]?.from === c.joins, `${c.name}, ${b.name}`, 'first step must start where they join');
+      check(order.every((n, i) => n > (order[i - 1] ?? -1)), `${c.name}, ${b.name}`, 'steps out of order or in an unknown area');
+    }
     check(!c.imageId || imageById(c.imageId), c.name, `unknown image "${c.imageId}"`);
   }
   return issues;

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Bar, Lab, Picture, Win } from '../components/ui';
-import { AREA_INDEX } from '../data';
+import { AREA_BY_ID, AREA_INDEX } from '../data';
 import { CHARACTERS, MASTERS, MASTER_BY_ID, type Character, type Master } from '../data/party';
+import { currentStep } from '../lib/builds';
 import { progressStore, useProgress, type ProgressState } from '../lib/progress';
 import { isAreaRevealed } from '../lib/spoilers';
 import { MAX_LEVEL, levels, levelsTrained, masterOf, nextSkill, readySkills, skillState } from '../lib/training';
@@ -13,6 +14,8 @@ export function PartyPage() {
   const characters = CHARACTERS.filter((c) => reached(c.joins));
   // A master someone already trains with stays visible whatever the spoiler setting.
   const masters = MASTERS.filter((m) => reached(m.fromArea) || CHARACTERS.some((c) => state.party[c.id].master === m.id));
+
+  const stayingLow = characters.some((c) => currentStep(c.builds[state.party[c.id].build], state.lastAreaId).levels === 'low');
 
   return (
     <div className="grid gap-4">
@@ -27,6 +30,7 @@ export function PartyPage() {
       {characters.map((c, i) => (
         <CharacterCard key={c.id} c={c} number={i + 1} masters={masters} state={state} />
       ))}
+      {stayingLow && <StayingLow />}
       {masters.map((m) => (
         <Win key={m.id} title={m.name} right="Master">
           <p>
@@ -56,6 +60,32 @@ export function PartyPage() {
   );
 }
 
+function StayingLow() {
+  return (
+    <Win title="Staying low level">
+      <p>
+        A master only changes the levels you gain while training with them. Every level you gain before that is one they can't
+        improve, so some builds hold back and wait.
+      </p>
+      <ul className="tags grid-cols-1! gap-2!">
+        {[
+          'Run from ordinary fights. Your Defense drops for that round, so heal first.',
+          'Experience is shared between whoever is standing at the end. Anyone knocked out gets none.',
+          'Each knockout takes about 10% off maximum HP. Camping does not fix it, but sleeping in a bed does.',
+          'Carry extra Healing Herbs and Antidotes. Low levels mean low HP and fewer spells.',
+        ].map((t) => (
+          <li key={t} className="flex items-baseline">
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-ink-2">
+        This is optional and makes boss fights harder. If you get stuck, gain a few levels: you lose a small bonus, not the build.
+      </p>
+    </Win>
+  );
+}
+
 function Mods({ m }: { m: Master }) {
   return (
     <div className="mods mt-2">
@@ -74,7 +104,7 @@ function CharacterCard({ c, number, masters, state }: { c: Character; number: nu
   const t = state.party[c.id];
   const { learned } = state;
   const [want, setWant] = useState<MasterId | null | undefined>();
-  const [showWhy, setShowWhy] = useState(false);
+  const [showLater, setShowLater] = useState(false);
 
   const master = masterOf(t);
   const trained = levelsTrained(t);
@@ -83,6 +113,9 @@ function CharacterCard({ c, number, masters, state }: { c: Character; number: nu
   const build = c.builds[t.build];
   const pick = build.master && MASTER_BY_ID.get(build.master);
   const pickReached = !pick || masters.includes(pick);
+  // Later steps stay out of sight until their area is revealed; the first always shows.
+  const steps = build.steps.filter((s, i) => i === 0 || isAreaRevealed(AREA_INDEX.get(s.from)!, state));
+  const now = currentStep(build, state.lastAreaId);
   const spoilersAllowed = state.settings.spoilers === 'all';
 
   const choose = (id: MasterId | null) => {
@@ -231,38 +264,65 @@ function CharacterCard({ c, number, masters, state }: { c: Character; number: nu
         </div>
       )}
 
-      <div className="recline">
-        {pickReached ? (
-          <p>
-            <span className={build.master === t.master ? 'text-good' : 'text-gold'}>
-              {build.master === t.master ? 'Good choice for now.' : `Recommended: ${pick ? pick.name : 'no master'}.`}
-            </span>{' '}
-            {build.why}
-          </p>
-        ) : (
-          <p className="text-ink-2">No master to recommend yet.</p>
-        )}
-        {pickReached &&
-          build.spoiler &&
-          (spoilersAllowed || showWhy ? (
-            <p className="mt-1 text-ink-2">
-              <Lab>Spoiler</Lab> {build.spoiler}
-            </p>
-          ) : (
-            <button type="button" className="min-h-11 text-ink-2 underline" onClick={() => setShowWhy(true)}>
-              Planning ahead? Show a spoiler
-            </button>
-          ))}
+      <section className="recline grid gap-3" aria-label={`${c.name}'s build`}>
         {c.builds.length > 1 && (
-          <div role="group" aria-label={`${c.name}'s build`} className="mt-2 flex gap-2">
+          <div role="group" aria-label="Choose a build" className="flex flex-wrap gap-2">
             {c.builds.map((b, i) => (
-              <button key={b.name} type="button" className="tab" aria-pressed={i === t.build} onClick={() => progressStore.setBuild(c.id, i)}>
+              <button
+                key={b.name}
+                type="button"
+                className="tab"
+                aria-pressed={i === t.build}
+                onClick={() => {
+                  progressStore.setBuild(c.id, i);
+                  setShowLater(false);
+                }}
+              >
                 {b.name}
               </button>
             ))}
           </div>
         )}
-      </div>
+        <div>
+          <h3 className="flex items-center justify-between gap-3">
+            {build.name} build
+            <span className={`chip shrink-0 ${now.levels === 'low' ? 'text-warn' : 'text-good'}`}>
+              {now.levels === 'low' ? 'Stay low level' : 'Level up'}
+            </span>
+          </h3>
+          <p className="mt-1 text-ink-2">{build.goal}</p>
+        </div>
+        <ol className="grid gap-2">
+          {steps.map((s) => {
+            const area = AREA_BY_ID.get(s.from)!;
+            return (
+              <li key={s.from} aria-current={s === now ? 'step' : undefined} className={s === now ? '' : 'text-ink-3'}>
+                <span className={`px block ${s === now ? 'text-gold' : ''}`}>
+                  {s === now ? 'Now' : 'From'}: {area.location}
+                  {area.id === 'yraall-spring' ? ', spring' : ''}
+                </span>
+                {s.text}
+              </li>
+            );
+          })}
+        </ol>
+        {pickReached && (
+          <p className={build.master === t.master ? 'text-good' : 'text-gold'}>
+            {build.master === t.master
+              ? `${pick ? pick.name : 'No master'} is the right choice for now.`
+              : `Recommended for now: ${pick ? pick.name : 'no master'}.`}
+          </p>
+        )}
+        {spoilersAllowed || showLater ? (
+          <p className="text-ink-2">
+            <Lab>Later</Lab> {build.later}
+          </p>
+        ) : (
+          <button type="button" className="min-h-11 text-left text-ink-2 underline" onClick={() => setShowLater(true)}>
+            Plan ahead (spoilers)
+          </button>
+        )}
+      </section>
     </article>
   );
 }
